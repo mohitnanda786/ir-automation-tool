@@ -1,0 +1,59 @@
+# ----- Python -----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+# ----- Virtual environments -----
+venv/
+env/
+ENV/
+.venv/
+
+# ----- Secrets -----
+.env
+.env.local
+*.pem
+*.key
+
+# ----- Project artifacts -----
+*.db
+*.db-journal
+logs/
+evidence/
+models/*.joblib
+models/train_meta.json
+enrichment/cache/
+attack_mapping/enterprise-attack.json
+blocklist.txt
+incidents.csv
+incidents.jsonl
+.last_run
+
+# ----- IDE / OS -----
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ----- Reports / generated output -----
+reports/
+docs/attack_layer.json
+docs/screenshots/*.tmp
+# docs/sample_report.html is intentionally committed as a portfolio artifact.
+
+# ----- Phase 7: ELK stack (local only, never commit) -----
+elk/data/
+elk/logs/

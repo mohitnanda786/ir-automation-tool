@@ -1,0 +1,38 @@
+# ---------------------------------------------------------
+# IR Automation Tool - SOC Edition
+# Pinned dependencies. Python 3.11+
+# ---------------------------------------------------------
+
+# Core
+pyyaml==6.0.2
+python-dotenv==1.0.1
+loguru==0.7.2
+rich==13.9.4
+
+# Data + ML
+pandas==2.2.3
+numpy==1.26.4
+scikit-learn==1.5.2
+joblib==1.4.2
+
+# HTTP + integrations
+requests==2.32.3
+slack_sdk==3.33.4
+
+# Storage
+sqlalchemy==2.0.36
+
+# ELK shipping (Phase 7)
+elasticsearch==8.15.1
+
+# Log parsing
+python-evtx==0.8.1
+
+# Reporting
+jinja2==3.1.4
+weasyprint==62.3
+
+# Testing (kept in main file for simplicity; could be split into requirements-dev.txt)
+pytest==8.3.4
+pytest-cov==6.0.0
+responses==0.25.3

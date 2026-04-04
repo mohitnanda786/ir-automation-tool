@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>IR Automation Report - 2026-04-22 18:33 UTC</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #111936;
+    --panel-alt: #0d1429;
+    --border: #23305a;
+    --text: #e7ecff;
+    --muted: #8290c0;
+    --accent: #4ea8ff;
+    --accent-2: #9f7bff;
+    --crit: #ff4d6d;
+    --high: #ff8f3c;
+    --med: #ffd166;
+    --low: #6fd8a0;
+    --good: #6fd8a0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 32px 28px 80px;
+  }
+  header.hero {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 24px;
+    margin-bottom: 28px;
+  }
+  header.hero h1 {
+    margin: 0 0 6px;
+    font-size: 28px;
+    letter-spacing: 0.5px;
+  }
+  header.hero .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  header.hero .meta {
+    margin-top: 14px;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  header.hero .meta strong { color: var(--text); }
+
+  h2 {
+    font-size: 18px;
+    margin: 36px 0 12px;
+    border-left: 3px solid var(--accent);
+    padding-left: 10px;
+  }
+  h3 { font-size: 15px; margin: 18px 0 8px; color: var(--muted); }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .kpi {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .kpi .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+  }
+  .kpi .value {
+    font-size: 26px;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+  .kpi .delta {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .panel-alt { background: var(--panel-alt); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    background: var(--panel-alt);
+  }
+  tr:last-child td { border-bottom: none; }
+  code, .mono {
+    font-family: "JetBrains Mono", Consolas, Menlo, monospace;
+    font-size: 12px;
+    background: var(--panel-alt);
+    padding: 1px 6px;
+    border-radius: 3px;
+  }
+
+  .sev {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+    background: var(--panel-alt);
+  }
+  .sev.critical { background: rgba(255,77,109,0.15); color: var(--crit); }
+  .sev.high     { background: rgba(255,143,60,0.15); color: var(--high); }
+  .sev.medium   { background: rgba(255,209,102,0.15); color: var(--med); }
+  .sev.low      { background: rgba(111,216,160,0.15); color: var(--low); }
+
+  .tier {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 10px;
+    letter-spacing: 0.4px;
+  }
+  .tier.clean      { background: rgba(111,216,160,0.15); color: var(--low); }
+  .tier.suspicious { background: rgba(255,209,102,0.15); color: var(--med); }
+  .tier.malicious  { background: rgba(255,77,109,0.15); color: var(--crit); }
+
+  /* Severity bars row */
+  .sev-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .sev-card {
+    background: var(--panel-alt);
+    border-radius: 6px;
+    padding: 12px;
+    text-align: center;
+  }
+  .sev-card .big { font-size: 22px; font-weight: 600; }
+  .sev-card .label { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  .sev-card.critical .big { color: var(--crit); }
+  .sev-card.high .big     { color: var(--high); }
+  .sev-card.medium .big   { color: var(--med); }
+  .sev-card.low .big      { color: var(--low); }
+
+  /* Timeline bar chart */
+  .timeline {
+    display: flex;
+    gap: 2px;
+    align-items: flex-end;
+    height: 120px;
+    background: var(--panel-alt);
+    border-radius: 6px;
+    padding: 10px 10px 14px;
+    margin-bottom: 6px;
+    overflow-x: auto;
+  }
+  .timeline .bar {
+    flex: 1 0 6px;
+    background: linear-gradient(180deg, var(--accent), var(--accent-2));
+    min-height: 2px;
+    border-radius: 1px;
+  }
+  .timeline .bar.empty { background: rgba(255,255,255,0.05); }
+  .timeline-axis {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  /* Rule/Technique distribution bars */
+  .dist-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 13px; }
+  .dist-row .label { width: 180px; flex-shrink: 0; }
+  .dist-row .bar-track {
+    flex: 1;
+    background: var(--panel-alt);
+    border-radius: 3px;
+    height: 18px;
+    overflow: hidden;
+    position: relative;
+  }
+  .dist-row .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  }
+  .dist-row .count {
+    width: 42px;
+    text-align: right;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ATT&CK heatmap embed */
+  .heatmap-embed {
+    background: #fff;
+    padding: 10px;
+    border-radius: 6px;
+    overflow-x: auto;
+    max-height: 520px;
+  }
+  .heatmap-embed svg { max-width: 100%; height: auto; }
+  .heatmap-empty {
+    color: var(--muted);
+    font-style: italic;
+    font-size: 13px;
+  }
+
+  /* Playbook status pills */
+  .status {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 10px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .status.success { background: rgba(111,216,160,0.15); color: var(--good); }
+  .status.partial { background: rgba(255,209,102,0.15); color: var(--med); }
+  .status.failed  { background: rgba(255,77,109,0.15); color: var(--crit); }
+  .status.skipped { background: rgba(130,144,192,0.15); color: var(--muted); }
+
+  footer {
+    margin-top: 48px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  @media (max-width: 820px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .sev-row  { grid-template-columns: repeat(2, 1fr); }
+    .dist-row .label { width: 110px; }
+  }
+  @media print {
+    body { background: #fff; color: #1a1a1a; }
+    .panel, .kpi { background: #fff; border: 1px solid #ccc; }
+    th { background: #f4f4f4; color: #333; }
+    .sev, .tier, .status { border: 1px solid currentColor; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- =========== HERO =========== -->
+  <header class="hero">
+    <h1>IR Automation Tool &ndash; Incident Response Report</h1>
+    <div class="subtitle">
+      Automated end-to-end triage of multi-source security events.
+    </div>
+    <div class="meta">
+      <span>Generated&nbsp;<strong>2026-04-22 18:33 UTC</strong></span>
+      <span>Window&nbsp;<strong>2026-04-22 16:43</strong>
+        &rarr; <strong>2026-04-22 17:09 UTC</strong></span>
+      <span>Tool&nbsp;<strong>v1.0</strong></span>
+      <span>Author&nbsp;<strong>Mohit Nanda</strong>
+ &middot;
+        <a href="https://github.com/mohitnanda786">github.com/mohitnanda786</a>
+      </span>
+    </div>
+  </header>
+
+  <!-- =========== KPIS =========== -->
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="label">Events ingested</div>
+      <div class="value">13,813</div>
+      <div class="delta">normalised to common schema</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Alerts correlated</div>
+      <div class="value">79</div>
+      <div class="delta">
+        26 high / critical
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="label">Unique attacking IPs</div>
+      <div class="value">53</div>
+      <div class="delta">
+        Avg risk
+          <strong>4.4</strong>/100
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="label">SOAR actions</div>
+      <div class="value">75</div>
+      <div class="delta">
+        100.0% success rate
+      </div>
+    </div>
+  </div>
+
+  <!-- =========== EXECUTIVE SUMMARY =========== -->
+  <h2>Executive summary</h2>
+  <div class="panel">
+    <p style="margin-top:0">
+      Between 2026-04-22 16:43 and
+      2026-04-22 17:09 UTC,
+      the pipeline ingested <strong>13,813</strong>
+      raw events from multiple log sources, correlated
+      <strong>79</strong> alerts across
+      <strong>6</strong> distinct MITRE ATT&amp;CK techniques, and
+      automatically executed <strong>75</strong>
+      containment playbook runs.
+    </p>
+
+    <div class="sev-row" style="margin-top:14px;">
+      <div class="sev-card critical">
+        <div class="big">2</div>
+        <div class="label">Critical</div>
+      </div>
+      <div class="sev-card high">
+        <div class="big">24</div>
+        <div class="label">High</div>
+      </div>
+      <div class="sev-card medium">
+        <div class="big">53</div>
+        <div class="label">Medium</div>
+      </div>
+      <div class="sev-card low">
+        <div class="big">0</div>
+        <div class="label">Low</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========== ALERT TIMELINE =========== -->
+  <h2>Alert volume over time</h2>
+  <div class="panel">
+    <div class="timeline">
+        <div class="bar "
+             style="height: 100.0%"
+             title="2026-04-22 16:00: 76 alerts"></div>
+        <div class="bar "
+             style="height: 3.9%"
+             title="2026-04-22 17:00: 3 alerts"></div>
+    </div>
+    <div class="timeline-axis">
+      <span>2026-04-22 16:00</span>
+      <span>2026-04-22 17:00</span>
+    </div>
+  </div>
+
+  <!-- =========== ALERTS BY RULE =========== -->
+  <h2>Detections by rule</h2>
+  <div class="panel">
+    <table>
+      <thead><tr>
+        <th>Rule ID</th><th>Rule name</th><th>Severity</th>
+        <th>ATT&amp;CK</th><th style="text-align:right">Alerts</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td><code>R5</code></td>
+          <td>OffHoursAdminLoginRule</td>
+          <td><span class="sev medium">medium</span></td>
+          <td><code>T1078</code></td>
+          <td style="text-align:right"><strong>52</strong></td>
+        </tr>
+        <tr>
+          <td><code>R10</code></td>
+          <td>ImpossibleTravelRule</td>
+          <td><span class="sev high">high</span></td>
+          <td><code>T1078</code></td>
+          <td style="text-align:right"><strong>20</strong></td>
+        </tr>
+        <tr>
+          <td><code>ML-IF-001</code></td>
+          <td>IsolationForestAnomaly</td>
+          <td><span class="sev critical">critical</span></td>
+          <td><code>T1078</code></td>
+          <td style="text-align:right"><strong>2</strong></td>
+        </tr>
+        <tr>
+          <td><code>ML-BEACON-001</code></td>
+          <td>BeaconingDetected</td>
+          <td><span class="sev high">high</span></td>
+          <td><code>T1071.001</code></td>
+          <td style="text-align:right"><strong>1</strong></td>
+        </tr>
+        <tr>
+          <td><code>R8</code></td>
+          <td>SQLiAttemptRule</td>
+          <td><span class="sev high">high</span></td>
+          <td><code>T1190</code></td>
+          <td style="text-align:right"><strong>1</strong></td>
+        </tr>
+        <tr>
+          <td><code>R7</code></td>
+          <td>PortScanRule</td>
+          <td><span class="sev medium">medium</span></td>
+          <td><code>T1046</code></td>
+          <td style="text-align:right"><strong>1</strong></td>
+        </tr>
+        <tr>
+          <td><code>R4</code></td>
+          <td>CredStuffingRule</td>
+          <td><span class="sev high">high</span></td>
+          <td><code>T1110.004</code></td>
+          <td style="text-align:right"><strong>1</strong></td>
+        </tr>
+        <tr>
+          <td><code>R1</code></td>
+          <td>SSHBruteForceRule</td>
+          <td><span class="sev high">high</span></td>
+          <td><code>T1110</code></td>
+          <td style="text-align:right"><strong>1</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- =========== TOP ATTACKERS =========== -->
+  <h2>Top attacking IPs</h2>
+  <div class="panel">
+    <table>
+      <thead><tr>
+        <th>Rank</th><th>Source IP</th><th>Alerts</th>
+        <th>Severities seen</th><th>Risk score</th><th>Tier</th>
+        <th>Example rule</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><code>45.142.120.44</code></td>
+          <td><strong>2</strong></td>
+          <td>
+              <span class="sev high">high</span>
+          </td>
+          <td>100/100</td>
+          <td><span class="tier critical">critical</span></td>
+          <td><code>R4</code></td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><code>198.51.100.42</code></td>
+          <td><strong>1</strong></td>
+          <td>
+              <span class="sev high">high</span>
+          </td>
+          <td>89/100</td>
+          <td><span class="tier critical">critical</span></td>
+          <td><code>R8</code></td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td><code>203.0.113.88</code></td>
+          <td><strong>1</strong></td>
+          <td>
+              <span class="sev medium">medium</span>
+          </td>
+          <td>46/100</td>
+          <td><span class="tier suspicious">suspicious</span></td>
+          <td><code>R7</code></td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td><code>10.0.1.46</code></td>
+          <td><strong>3</strong></td>
+          <td>
+              <span class="sev critical">critical</span>
+              <span class="sev medium">medium</span>
+          </td>
+          <td>0/100</td>
+          <td><span class="tier benign">benign</span></td>
+          <td><code>ML-IF-001</code></td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td><code>192.168.1.17</code></td>
+          <td><strong>3</strong></td>
+          <td>
+              <span class="sev high">high</span>
+              <span class="sev medium">medium</span>
+          </td>
+          <td>0/100</td>
+          <td><span class="tier benign">benign</span></td>
+          <td><code>R10</code></td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td><code>10.0.1.31</code></td>
+          <td><strong>3</strong></td>
+          <td>
+              <span class="sev high">high</span>
+              <span class="sev medium">medium</span>
+          </td>
+          <td>0/100</td>
+          <td><span class="tier benign">benign</span></td>
+          <td><code>R10</code></td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td><code>10.0.1.50</code></td>
+          <td><strong>3</strong></td>
+          <td>
+              <span class="sev high">high</span>
+              <span class="sev medium">medium</span>
+          </td>
+          <td>0/100</td>
+          <td><span class="tier benign">benign</span></td>
+          <td><code>R10</code></td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td><code>203.0.113.5</code></td>
+          <td><strong>3</strong></td>
+          <td>
+              <span class="sev high">high</span>
+              <span class="sev medium">medium</span>
+          </td>
+          <td>0/100</td>
+          <td><span class="tier benign">benign</span></td>
+          <td><code>R10</code></td>
+        </tr>
+        <tr>
+          <td>9</td>
+          <td><code>192.168.1.12</code></td>
+          <td><strong>3</strong></td>
+          <td>
+              <span class="sev medium">medium</span>
+          </td>
+          <td>0/100</td>
+          <td><span class="tier benign">benign</span></td>
+          <td><code>R5</code></td>
+        </tr>
+        <tr>
+          <td>10</td>
+          <td><code>10.0.1.52</code></td>
+          <td><strong>2</strong></td>
+          <td>
+              <span class="sev high">high</span>
+              <span class="sev medium">medium</span>
+          </td>
+          <td>0/100</td>
+          <td><span class="tier benign">benign</span></td>
+          <td><code>R10</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- =========== ATT&CK TECHNIQUE DISTRIBUTION =========== -->
+  <h2>MITRE ATT&amp;CK techniques observed</h2>
+  <div class="panel">
+      <div class="dist-row">
+        <div class="label"><code>T1078</code></div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: 100.0%"></div>
+        </div>
+        <div class="count">74</div>
+      </div>
+      <div class="dist-row">
+        <div class="label"><code>T1071.001</code></div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: 1.4%"></div>
+        </div>
+        <div class="count">1</div>
+      </div>
+      <div class="dist-row">
+        <div class="label"><code>T1190</code></div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: 1.4%"></div>
+        </div>
+        <div class="count">1</div>
+      </div>
+      <div class="dist-row">
+        <div class="label"><code>T1046</code></div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: 1.4%"></div>
+        </div>
+        <div class="count">1</div>
+      </div>
+      <div class="dist-row">
+        <div class="label"><code>T1110.004</code></div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: 1.4%"></div>
+        </div>
+        <div class="count">1</div>
+      </div>
+      <div class="dist-row">
+        <div class="label"><code>T1110</code></div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: 1.4%"></div>
+        </div>
+        <div class="count">1</div>
+      </div>
+
+    <h3 style="margin-top:20px">ATT&amp;CK Navigator heatmap</h3>
+    <div class="heatmap-embed"><svg width="1056" height="816" xmlns="http://www.w3.org/2000/svg" id="svgvm2"><g transform="translate(5,5)" style="font-family: sans-serif;"><g><g transform="translate(0, 0)"><g transform="translate(0,5)"><rect class="header-box" width="251.56962025316454" height="86" stroke="black" fill="white" rx="5"/><rect class="label-cover" x="8" y="-10" width="34.6953125" height="18" fill="white" rx="5"/><text class="header-box-label" x="10" font-size="12" fill="black" y="3">about</text><g class="header-box-content" fill="black" transform="translate(5, 0)"><g transform="translate(0, 2.0975609756097526)"><text font-size="12"><tspan x="4" y="16.176829268292682">IR</tspan><tspan x="4" y="30.676829268292682">Automation Tool Detections</tspan></text><line x1="0" x2="241.56962025316454" y1="39.853658536585364" y2="39.853658536585364" stroke="#dddddd"/></g><g transform="translate(0, 44.048780487804876)"><text font-size="7.526132208157524"><tspan x="4" y="9.475609756097562">Heatmap of MITRE ATT&amp;CK techniques detected</tspan><tspan x="4" y="22.426829268292682">by the IR Automation Tool rule engine and ML</tspan><tspan x="4" y="35.3780487804878">detectors. Score = alert count per technique.</tspan></text></g></g></g></g><g transform="translate(264.8101265822785, 0)"><g transform="translate(0,5)"><rect class="header-box" width="251.56962025316454" height="86" stroke="black" fill="white" rx="5"/><rect class="label-cover" x="8" y="-10" width="107.390625" height="18" fill="white" rx="5"/><text class="header-box-label" x="10" font-size="12" fill="black" y="3">domain &amp; platforms</text><g class="header-box-content" fill="black" transform="translate(5, 0)"><g transform="translate(0, 2.0975609756097526)"><text font-size="12"><tspan x="4" y="23.426829268292682">Enterprise ATT&amp;CK v14</tspan></text><line x1="0" x2="241.56962025316454" y1="39.853658536585364" y2="39.853658536585364" stroke="#dddddd"/></g><g transform="translate(0, 44.048780487804876)"><text font-size="12"><tspan x="4" y="16.176829268292682">Windows,</tspan><tspan x="4" y="30.676829268292682">Linux, macOS, Network</tspan></text></g></g></g></g><g transform="translate(529.620253164557, 0)"><g transform="translate(0,5)"><rect class="header-box" width="251.56962025316454" height="86" stroke="black" fill="white" rx="5"/><rect class="label-cover" x="8" y="-10" width="58.373046875" height="18" fill="white" rx="5"/><text class="header-box-label" x="10" font-size="12" fill="black" y="3">aggregate</text><g class="header-box-content" fill="black" transform="translate(5, 0)"><g transform="translate(0, 4.095238095238102)"><text font-size="12"><tspan x="4" y="27.73809523809523">showing</tspan><tspan x="4" y="42.4047619047619">aggregate scores using the</tspan><tspan x="4" y="57.07142857142856">average aggregate function</tspan></text></g></g></g></g><g transform="translate(794.4303797468355, 0)"><g transform="translate(0,5)"><rect class="header-box" width="251.56962025316454" height="86" stroke="black" fill="white" rx="5"/><rect class="label-cover" x="8" y="-10" width="40.361328125" height="18" fill="white" rx="5"/><text class="header-box-label" x="10" font-size="12" fill="black" y="3">legend</text><g class="header-box-content" fill="black" transform="translate(5, 0)"><g transform="translate(0, 2.0975609756097526)"><g transform="translate(0, 5)"><g class="legendCells"><g class="cell" transform="translate(0,0)"><rect class="swatch" height="15" width="40.26160337552742" style="fill: rgb(255, 231, 102);"/><text class="label" transform="translate(20.130802154541016,&#10;          25)" style="text-anchor: middle;">1.0</text></g><g class="cell" transform="translate(40.26160430908203,0)"><rect class="swatch" height="15" width="40.26160337552742" style="fill: rgb(254, 195, 85);"/><text class="label" transform="translate(20.130802154541016,&#10;          25)" style="text-anchor: middle;">16</text></g><g class="cell" transform="translate(80.52320861816406,0)"><rect class="swatch" height="15" width="40.26160337552742" style="fill: rgb(253, 159, 68);"/><text class="label" transform="translate(20.130802154541016,&#10;          25)" style="text-anchor: middle;">30</text></g><g class="cell" transform="translate(120.7848129272461,0)"><rect class="swatch" height="15" width="40.26160337552742" style="fill: rgb(228, 113, 56);"/><text class="label" transform="translate(20.130802154541016,&#10;          25)" style="text-anchor: middle;">45</text></g><g class="cell" transform="translate(161.04641723632812,0)"><rect class="swatch" height="15" width="40.26160337552742" style="fill: rgb(178, 56, 47);"/><text class="label" transform="translate(20.130802154541016,&#10;          25)" style="text-anchor: middle;">59</text></g><g class="cell" transform="translate(201.30802154541016,0)"><rect class="swatch" height="15" width="40.26160337552742" style="fill: rgb(128, 0, 38);"/><text class="label" transform="translate(20.130802154541016,&#10;          25)" style="text-anchor: middle;">74</text></g></g></g><line x1="0" x2="241.56962025316454" y1="39.853658536585364" y2="39.853658536585364" stroke="#dddddd"/></g><g transform="translate(0, 44.048780487804876)"><g transform="translate(0, 5)"><g class="legendCells"><g class="cell" transform="translate(0,0)"><rect class="swatch" height="15" width="80.52320675105484" style="fill: rgb(255, 231, 102);"/><text class="label" transform="translate(40.26160430908203,&#10;          25)" style="text-anchor: middle;">Detected (1 alert)</text></g><g class="cell" transform="translate(80.52320861816406,0)"><rect class="swatch" height="15" width="80.52320675105484" style="fill: rgb(253, 141, 60);"/><text class="label" transform="translate(40.26160430908203,&#10;          25)" style="text-anchor: middle;">Moderate</text></g><g class="cell" transform="translate(161.04641723632812,0)"><rect class="swatch" height="15" width="80.52320675105484" style="fill: rgb(128, 0, 38);"/><text class="label" transform="translate(40.26160430908203,&#10;          25)" style="text-anchor: middle;">Hot (74+ alerts)</text></g></g></g></g></g></g></g></g><g transform="translate(0,97)"><g><g class="tactic initial-access" transform="translate(0, 0)"><g class="techniques"><g class="technique T1078" transform="translate(0, 16.511627906976745)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#800026" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="visible"/><text font-size="4.403100775193798" fill="white"><tspan x="4" y="10.755813953488373">Valid Accounts</tspan></text></g><g class="technique T1190" transform="translate(0, 82.55813953488372)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffe766" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="black"><tspan x="4" y="5.877906976744186">Exploit Public-Facing</tspan><tspan x="4" y="13.63372093023256">Application</tspan></text></g><g class="technique T1659" transform="translate(0, 99.06976744186046)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Content Injection</tspan></text></g><g class="technique T1189" transform="translate(0, 115.58139534883722)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Drive-by</tspan><tspan x="4" y="13.63372093023256">Compromise</tspan></text></g><g class="technique T1133" transform="translate(0, 132.09302325581396)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">External</tspan><tspan x="4" y="13.63372093023256">Remote Services</tspan></text></g><g class="technique T1200" transform="translate(0, 148.6046511627907)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Hardware</tspan><tspan x="4" y="13.63372093023256">Additions</tspan></text></g><g class="technique T1566" transform="translate(0, 165.11627906976744)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="11.755813953488373">Phishing</tspan></text></g><g class="technique T1091" transform="translate(0, 181.62790697674419)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Replication Through</tspan><tspan x="4" y="13.63372093023256">Removable Media</tspan></text></g><g class="technique T1195" transform="translate(0, 198.13953488372093)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Supply</tspan><tspan x="4" y="13.63372093023256">Chain Compromise</tspan></text></g><g class="technique T1199" transform="translate(0, 214.65116279069767)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Trusted</tspan><tspan x="4" y="13.63372093023256">Relationship</tspan></text></g></g><g class="subtechniques"><g class="subtechnique T1078.001" transform="translate(15, 33.02325581395349)"><rect class="cell" height="16.511627906976745" width="72.16666666666667" fill="#ffffff" stroke="#6B7279"/><rect class="cell" height="16.511627906976745" width="3" transform="translate(-3, 0)" fill="#6B7279" stroke="#6B7279"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Default</tspan><tspan x="4" y="13.63372093023256">Accounts</tspan></text></g><g class="subtechnique T1078.002" transform="translate(15, 49.53488372093023)"><rect class="cell" height="16.511627906976745" width="72.16666666666667" fill="#ffffff" stroke="#6B7279"/><rect class="cell" height="16.511627906976745" width="3" transform="translate(-3, 0)" fill="#6B7279" stroke="#6B7279"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Domain</tspan><tspan x="4" y="13.63372093023256">Accounts</tspan></text></g><g class="subtechnique T1078.003" transform="translate(15, 66.04651162790698)"><rect class="cell" height="16.511627906976745" width="72.16666666666667" fill="#ffffff" stroke="#6B7279"/><rect class="cell" height="16.511627906976745" width="3" transform="translate(-3, 0)" fill="#6B7279" stroke="#6B7279"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="9.755813953488373">Local Accounts</tspan></text></g></g><g class="tactic-label"><text font-size="6.604651162790699" fill="black" font-weight="bold"><tspan text-anchor="middle" x="43.583333333333336" y="10.755813953488373">Initial Access</tspan></text></g></g><g class="tactic execution" transform="translate(87.16666666666667, 0)"><g class="techniques"><g class="technique T1059" transform="translate(0, 16.511627906976745)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Command and</tspan><tspan x="4" y="13.63372093023256">Scripting Interpreter</tspan></text></g><g class="technique T1203" transform="translate(0, 33.02325581395349)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Exploitation for</tspan><tspan x="4" y="13.63372093023256">Client Execution</tspan></text></g><g class="technique T1559" transform="translate(0, 49.53488372093023)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Inter-Process</tspan><tspan x="4" y="13.63372093023256">Communication</tspan></text></g><g class="technique T1106" transform="translate(0, 66.04651162790698)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="11.755813953488373">Native API</tspan></text></g><g class="technique T1053" transform="translate(0, 82.55813953488372)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Scheduled</tspan><tspan x="4" y="13.63372093023256">Task/Job</tspan></text></g><g class="technique T1129" transform="translate(0, 99.06976744186046)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Shared Modules</tspan></text></g><g class="technique T1072" transform="translate(0, 115.58139534883722)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Software</tspan><tspan x="4" y="13.63372093023256">Deployment Tools</tspan></text></g><g class="technique T1569" transform="translate(0, 132.09302325581396)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">System Services</tspan></text></g><g class="technique T1204" transform="translate(0, 148.6046511627907)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">User Execution</tspan></text></g><g class="technique T1047" transform="translate(0, 165.11627906976744)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Windows Management</tspan><tspan x="4" y="13.63372093023256">Instrumentation</tspan></text></g></g><g class="subtechniques"/><g class="tactic-label"><text font-size="6.604651162790699" fill="black" font-weight="bold"><tspan text-anchor="middle" x="43.583333333333336" y="11.755813953488373">Execution</tspan></text></g></g><g class="tactic persistence" transform="translate(174.33333333333334, 0)"><g class="techniques"><g class="technique T1078" transform="translate(0, 16.511627906976745)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#800026" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="visible"/><text font-size="4.403100775193798" fill="white"><tspan x="4" y="10.755813953488373">Valid Accounts</tspan></text></g><g class="technique T1098" transform="translate(0, 82.55813953488372)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Account</tspan><tspan x="4" y="13.63372093023256">Manipulation</tspan></text></g><g class="technique T1197" transform="translate(0, 99.06976744186046)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="11.755813953488373">BITS Jobs</tspan></text></g><g class="technique T1547" transform="translate(0, 115.58139534883722)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Boot or Logon</tspan><tspan x="4" y="13.63372093023256">Autostart Execution</tspan></text></g><g class="technique T1037" transform="translate(0, 132.09302325581396)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Boot or Logon</tspan><tspan x="4" y="13.63372093023256">Initialization Scripts</tspan></text></g><g class="technique T1176" transform="translate(0, 148.6046511627907)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Browser</tspan><tspan x="4" y="13.63372093023256">Extensions</tspan></text></g><g class="technique T1554" transform="translate(0, 165.11627906976744)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Compromise Client</tspan><tspan x="4" y="13.63372093023256">Software Binary</tspan></text></g><g class="technique T1136" transform="translate(0, 181.62790697674419)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Create Account</tspan></text></g><g class="technique T1543" transform="translate(0, 198.13953488372093)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Create or Modify</tspan><tspan x="4" y="13.63372093023256">System Process</tspan></text></g><g class="technique T1546" transform="translate(0, 214.65116279069767)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Event Triggered</tspan><tspan x="4" y="13.63372093023256">Execution</tspan></text></g><g class="technique T1133" transform="translate(0, 231.16279069767444)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">External</tspan><tspan x="4" y="13.63372093023256">Remote Services</tspan></text></g><g class="technique T1574" transform="translate(0, 247.67441860465118)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Hijack</tspan><tspan x="4" y="13.63372093023256">Execution Flow</tspan></text></g><g class="technique T1556" transform="translate(0, 264.1860465116279)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Modify Authentication</tspan><tspan x="4" y="13.63372093023256">Process</tspan></text></g><g class="technique T1137" transform="translate(0, 280.69767441860466)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Office Application</tspan><tspan x="4" y="13.63372093023256">Startup</tspan></text></g><g class="technique T1653" transform="translate(0, 297.2093023255814)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Power Settings</tspan></text></g><g class="technique T1542" transform="translate(0, 313.72093023255815)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="11.755813953488373">Pre-OS Boot</tspan></text></g><g class="technique T1053" transform="translate(0, 330.2325581395349)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Scheduled</tspan><tspan x="4" y="13.63372093023256">Task/Job</tspan></text></g><g class="technique T1505" transform="translate(0, 346.74418604651163)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Server Software</tspan><tspan x="4" y="13.63372093023256">Component</tspan></text></g><g class="technique T1205" transform="translate(0, 363.25581395348837)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Traffic Signaling</tspan></text></g></g><g class="subtechniques"><g class="subtechnique T1078.001" transform="translate(15, 33.02325581395349)"><rect class="cell" height="16.511627906976745" width="72.16666666666667" fill="#ffffff" stroke="#6B7279"/><rect class="cell" height="16.511627906976745" width="3" transform="translate(-3, 0)" fill="#6B7279" stroke="#6B7279"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Default</tspan><tspan x="4" y="13.63372093023256">Accounts</tspan></text></g><g class="subtechnique T1078.002" transform="translate(15, 49.53488372093023)"><rect class="cell" height="16.511627906976745" width="72.16666666666667" fill="#ffffff" stroke="#6B7279"/><rect class="cell" height="16.511627906976745" width="3" transform="translate(-3, 0)" fill="#6B7279" stroke="#6B7279"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Domain</tspan><tspan x="4" y="13.63372093023256">Accounts</tspan></text></g><g class="subtechnique T1078.003" transform="translate(15, 66.04651162790698)"><rect class="cell" height="16.511627906976745" width="72.16666666666667" fill="#ffffff" stroke="#6B7279"/><rect class="cell" height="16.511627906976745" width="3" transform="translate(-3, 0)" fill="#6B7279" stroke="#6B7279"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="9.755813953488373">Local Accounts</tspan></text></g></g><g class="tactic-label"><text font-size="6.604651162790699" fill="black" font-weight="bold"><tspan text-anchor="middle" x="43.583333333333336" y="11.755813953488373">Persistence</tspan></text></g></g><g class="tactic privilege-escalation" transform="translate(261.5, 0)"><g class="techniques"><g class="technique T1078" transform="translate(0, 16.511627906976745)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#800026" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="visible"/><text font-size="4.403100775193798" fill="white"><tspan x="4" y="10.755813953488373">Valid Accounts</tspan></text></g><g class="technique T1548" transform="translate(0, 82.55813953488372)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Abuse Elevation</tspan><tspan x="4" y="13.63372093023256">Control Mechanism</tspan></text></g><g class="technique T1134" transform="translate(0, 99.06976744186046)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Access Token</tspan><tspan x="4" y="13.63372093023256">Manipulation</tspan></text></g><g class="technique T1098" transform="translate(0, 115.58139534883722)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Account</tspan><tspan x="4" y="13.63372093023256">Manipulation</tspan></text></g><g class="technique T1547" transform="translate(0, 132.09302325581396)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Boot or Logon</tspan><tspan x="4" y="13.63372093023256">Autostart Execution</tspan></text></g><g class="technique T1037" transform="translate(0, 148.6046511627907)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Boot or Logon</tspan><tspan x="4" y="13.63372093023256">Initialization Scripts</tspan></text></g><g class="technique T1543" transform="translate(0, 165.11627906976744)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Create or Modify</tspan><tspan x="4" y="13.63372093023256">System Process</tspan></text></g><g class="technique T1484" transform="translate(0, 181.62790697674419)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Domain Policy</tspan><tspan x="4" y="13.63372093023256">Modification</tspan></text></g><g class="technique T1611" transform="translate(0, 198.13953488372093)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Escape to Host</tspan></text></g><g class="technique T1546" transform="translate(0, 214.65116279069767)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Event Triggered</tspan><tspan x="4" y="13.63372093023256">Execution</tspan></text></g><g class="technique T1068" transform="translate(0, 231.16279069767444)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Exploitation for</tspan><tspan x="4" y="13.63372093023256">Privilege Escalation</tspan></text></g><g class="technique T1574" transform="translate(0, 247.67441860465118)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Hijack</tspan><tspan x="4" y="13.63372093023256">Execution Flow</tspan></text></g><g class="technique T1055" transform="translate(0, 264.1860465116279)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Process Injection</tspan></text></g><g class="technique T1053" transform="translate(0, 280.69767441860466)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Scheduled</tspan><tspan x="4" y="13.63372093023256">Task/Job</tspan></text></g></g><g class="subtechniques"><g class="subtechnique T1078.001" transform="translate(15, 33.02325581395349)"><rect class="cell" height="16.511627906976745" width="72.16666666666667" fill="#ffffff" stroke="#6B7279"/><rect class="cell" height="16.511627906976745" width="3" transform="translate(-3, 0)" fill="#6B7279" stroke="#6B7279"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Default</tspan><tspan x="4" y="13.63372093023256">Accounts</tspan></text></g><g class="subtechnique T1078.002" transform="translate(15, 49.53488372093023)"><rect class="cell" height="16.511627906976745" width="72.16666666666667" fill="#ffffff" stroke="#6B7279"/><rect class="cell" height="16.511627906976745" width="3" transform="translate(-3, 0)" fill="#6B7279" stroke="#6B7279"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Domain</tspan><tspan x="4" y="13.63372093023256">Accounts</tspan></text></g><g class="subtechnique T1078.003" transform="translate(15, 66.04651162790698)"><rect class="cell" height="16.511627906976745" width="72.16666666666667" fill="#ffffff" stroke="#6B7279"/><rect class="cell" height="16.511627906976745" width="3" transform="translate(-3, 0)" fill="#6B7279" stroke="#6B7279"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="9.755813953488373">Local Accounts</tspan></text></g></g><g class="tactic-label"><text font-size="6.604651162790699" fill="black" font-weight="bold"><tspan text-anchor="middle" x="43.583333333333336" y="5.877906976744186">Privilege</tspan><tspan text-anchor="middle" x="43.583333333333336" y="13.63372093023256">Escalation</tspan></text></g></g><g class="tactic defense-evasion" transform="translate(348.6666666666667, 0)"><g class="techniques"><g class="technique T1078" transform="translate(0, 16.511627906976745)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#800026" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="visible"/><text font-size="4.403100775193798" fill="white"><tspan x="4" y="10.755813953488373">Valid Accounts</tspan></text></g><g class="technique T1548" transform="translate(0, 82.55813953488372)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Abuse Elevation</tspan><tspan x="4" y="13.63372093023256">Control Mechanism</tspan></text></g><g class="technique T1134" transform="translate(0, 99.06976744186046)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Access Token</tspan><tspan x="4" y="13.63372093023256">Manipulation</tspan></text></g><g class="technique T1197" transform="translate(0, 115.58139534883722)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="11.755813953488373">BITS Jobs</tspan></text></g><g class="technique T1622" transform="translate(0, 132.09302325581396)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Debugger Evasion</tspan></text></g><g class="technique T1140" transform="translate(0, 148.6046511627907)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Deobfuscate/Decode</tspan><tspan x="4" y="13.63372093023256">Files or Information</tspan></text></g><g class="technique T1006" transform="translate(0, 165.11627906976744)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Direct</tspan><tspan x="4" y="13.63372093023256">Volume Access</tspan></text></g><g class="technique T1484" transform="translate(0, 181.62790697674419)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Domain Policy</tspan><tspan x="4" y="13.63372093023256">Modification</tspan></text></g><g class="technique T1480" transform="translate(0, 198.13953488372093)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Execution</tspan><tspan x="4" y="13.63372093023256">Guardrails</tspan></text></g><g class="technique T1211" transform="translate(0, 214.65116279069767)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Exploitation for</tspan><tspan x="4" y="13.63372093023256">Defense Evasion</tspan></text></g><g class="technique T1222" transform="translate(0, 231.16279069767444)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">File and Directory</tspan><tspan x="4" y="13.63372093023256">Permissions Modification</tspan></text></g><g class="technique T1564" transform="translate(0, 247.67441860465118)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Hide Artifacts</tspan></text></g><g class="technique T1574" transform="translate(0, 264.1860465116279)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Hijack</tspan><tspan x="4" y="13.63372093023256">Execution Flow</tspan></text></g><g class="technique T1562" transform="translate(0, 280.69767441860466)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Impair Defenses</tspan></text></g><g class="technique T1656" transform="translate(0, 297.2093023255814)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Impersonation</tspan></text></g><g class="technique T1070" transform="translate(0, 313.72093023255815)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Indicator Removal</tspan></text></g><g class="technique T1202" transform="translate(0, 330.2325581395349)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Indirect</tspan><tspan x="4" y="13.63372093023256">Command Execution</tspan></text></g><g class="technique T1036" transform="translate(0, 346.74418604651163)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Masquerading</tspan></text></g><g class="technique T1556" transform="translate(0, 363.25581395348837)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Modify Authentication</tspan><tspan x="4" y="13.63372093023256">Process</tspan></text></g><g class="technique T1112" transform="translate(0, 379.76744186046506)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Modify Registry</tspan></text></g><g class="technique T1601" transform="translate(0, 396.27906976744185)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Modify</tspan><tspan x="4" y="13.63372093023256">System Image</tspan></text></g><g class="technique T1599" transform="translate(0, 412.79069767441865)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Network</tspan><tspan x="4" y="13.63372093023256">Boundary Bridging</tspan></text></g><g class="technique T1027" transform="translate(0, 429.30232558139534)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Obfuscated Files</tspan><tspan x="4" y="13.63372093023256">or Information</tspan></text></g><g class="technique T1647" transform="translate(0, 445.8139534883721)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Plist</tspan><tspan x="4" y="13.63372093023256">File Modification</tspan></text></g><g class="technique T1542" transform="translate(0, 462.3255813953489)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="11.755813953488373">Pre-OS Boot</tspan></text></g><g class="technique T1055" transform="translate(0, 478.83720930232556)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Process Injection</tspan></text></g><g class="technique T1620" transform="translate(0, 495.34883720930236)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Reflective</tspan><tspan x="4" y="13.63372093023256">Code Loading</tspan></text></g><g class="technique T1207" transform="translate(0, 511.86046511627904)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Rogue</tspan><tspan x="4" y="13.63372093023256">Domain Controller</tspan></text></g><g class="technique T1014" transform="translate(0, 528.3720930232558)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="11.755813953488373">Rootkit</tspan></text></g><g class="technique T1553" transform="translate(0, 544.8837209302326)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Subvert</tspan><tspan x="4" y="13.63372093023256">Trust Controls</tspan></text></g><g class="technique T1218" transform="translate(0, 561.3953488372093)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">System Binary</tspan><tspan x="4" y="13.63372093023256">Proxy Execution</tspan></text></g><g class="technique T1216" transform="translate(0, 577.9069767441861)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">System Script</tspan><tspan x="4" y="13.63372093023256">Proxy Execution</tspan></text></g><g class="technique T1221" transform="translate(0, 594.4186046511628)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Template</tspan><tspan x="4" y="13.63372093023256">Injection</tspan></text></g><g class="technique T1205" transform="translate(0, 610.9302325581396)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Traffic Signaling</tspan></text></g><g class="technique T1127" transform="translate(0, 627.4418604651163)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Trusted Developer</tspan><tspan x="4" y="13.63372093023256">Utilities Proxy Execution</tspan></text></g><g class="technique T1550" transform="translate(0, 643.953488372093)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Use Alternate</tspan><tspan x="4" y="13.63372093023256">Authentication Material</tspan></text></g><g class="technique T1497" transform="translate(0, 660.4651162790698)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Virtualization/Sandbox</tspan><tspan x="4" y="13.63372093023256">Evasion</tspan></text></g><g class="technique T1600" transform="translate(0, 676.9767441860465)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Weaken Encryption</tspan></text></g><g class="technique T1220" transform="translate(0, 693.4883720930233)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">XSL</tspan><tspan x="4" y="13.63372093023256">Script Processing</tspan></text></g></g><g class="subtechniques"><g class="subtechnique T1078.001" transform="translate(15, 33.02325581395349)"><rect class="cell" height="16.511627906976745" width="72.16666666666667" fill="#ffffff" stroke="#6B7279"/><rect class="cell" height="16.511627906976745" width="3" transform="translate(-3, 0)" fill="#6B7279" stroke="#6B7279"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Default</tspan><tspan x="4" y="13.63372093023256">Accounts</tspan></text></g><g class="subtechnique T1078.002" transform="translate(15, 49.53488372093023)"><rect class="cell" height="16.511627906976745" width="72.16666666666667" fill="#ffffff" stroke="#6B7279"/><rect class="cell" height="16.511627906976745" width="3" transform="translate(-3, 0)" fill="#6B7279" stroke="#6B7279"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Domain</tspan><tspan x="4" y="13.63372093023256">Accounts</tspan></text></g><g class="subtechnique T1078.003" transform="translate(15, 66.04651162790698)"><rect class="cell" height="16.511627906976745" width="72.16666666666667" fill="#ffffff" stroke="#6B7279"/><rect class="cell" height="16.511627906976745" width="3" transform="translate(-3, 0)" fill="#6B7279" stroke="#6B7279"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="9.755813953488373">Local Accounts</tspan></text></g></g><g class="tactic-label"><text font-size="6.604651162790699" fill="black" font-weight="bold"><tspan text-anchor="middle" x="43.583333333333336" y="10.755813953488373">Defense Evasion</tspan></text></g></g><g class="tactic credential-access" transform="translate(435.83333333333337, 0)"><g class="techniques"><g class="technique T1110" transform="translate(0, 16.511627906976745)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffe766" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="visible"/><text font-size="4.403100775193798" fill="black"><tspan x="4" y="11.755813953488373">Brute Force</tspan></text></g><g class="technique T1557" transform="translate(0, 99.06976744186046)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="9.755813953488373">Adversary-in-the-Middle</tspan></text></g><g class="technique T1555" transform="translate(0, 115.58139534883722)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Credentials from</tspan><tspan x="4" y="13.63372093023256">Password Stores</tspan></text></g><g class="technique T1212" transform="translate(0, 132.09302325581396)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Exploitation for</tspan><tspan x="4" y="13.63372093023256">Credential Access</tspan></text></g><g class="technique T1187" transform="translate(0, 148.6046511627907)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Forced</tspan><tspan x="4" y="13.63372093023256">Authentication</tspan></text></g><g class="technique T1606" transform="translate(0, 165.11627906976744)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Forge</tspan><tspan x="4" y="13.63372093023256">Web Credentials</tspan></text></g><g class="technique T1056" transform="translate(0, 181.62790697674419)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Input Capture</tspan></text></g><g class="technique T1556" transform="translate(0, 198.13953488372093)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Modify Authentication</tspan><tspan x="4" y="13.63372093023256">Process</tspan></text></g><g class="technique T1111" transform="translate(0, 214.65116279069767)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="4.5852713178294575">Multi-Factor</tspan><tspan x="4" y="9.755813953488373">Authentication</tspan><tspan x="4" y="14.926356589147288">Interception</tspan></text></g><g class="technique T1621" transform="translate(0, 231.16279069767444)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="4.5852713178294575">Multi-Factor</tspan><tspan x="4" y="9.755813953488373">Authentication</tspan><tspan x="4" y="14.926356589147288">Request Generation</tspan></text></g><g class="technique T1040" transform="translate(0, 247.67441860465118)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Network Sniffing</tspan></text></g><g class="technique T1003" transform="translate(0, 264.1860465116279)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">OS Credential</tspan><tspan x="4" y="13.63372093023256">Dumping</tspan></text></g><g class="technique T1649" transform="translate(0, 280.69767441860466)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="4.5852713178294575">Steal</tspan><tspan x="4" y="9.755813953488373">or Forge Authentication</tspan><tspan x="4" y="14.926356589147288">Certificates</tspan></text></g><g class="technique T1558" transform="translate(0, 297.2093023255814)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Steal or Forge</tspan><tspan x="4" y="13.63372093023256">Kerberos Tickets</tspan></text></g><g class="technique T1539" transform="translate(0, 313.72093023255815)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Steal Web</tspan><tspan x="4" y="13.63372093023256">Session Cookie</tspan></text></g><g class="technique T1552" transform="translate(0, 330.2325581395349)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Unsecured</tspan><tspan x="4" y="13.63372093023256">Credentials</tspan></text></g></g><g class="subtechniques"><g class="subtechnique T1110.004" transform="translate(15, 33.02325581395349)"><rect class="cell" height="16.511627906976745" width="72.16666666666667" fill="#ffe766" stroke="#6B7279"/><rect class="cell" height="16.511627906976745" width="3" transform="translate(-3, 0)" fill="#6B7279" stroke="#6B7279"/><text font-size="4.403100775193798" fill="black"><tspan x="4" y="5.877906976744186">Credential</tspan><tspan x="4" y="13.63372093023256">Stuffing</tspan></text></g><g class="subtechnique T1110.002" transform="translate(15, 49.53488372093023)"><rect class="cell" height="16.511627906976745" width="72.16666666666667" fill="#ffffff" stroke="#6B7279"/><rect class="cell" height="16.511627906976745" width="3" transform="translate(-3, 0)" fill="#6B7279" stroke="#6B7279"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Password</tspan><tspan x="4" y="13.63372093023256">Cracking</tspan></text></g><g class="subtechnique T1110.001" transform="translate(15, 66.04651162790698)"><rect class="cell" height="16.511627906976745" width="72.16666666666667" fill="#ffffff" stroke="#6B7279"/><rect class="cell" height="16.511627906976745" width="3" transform="translate(-3, 0)" fill="#6B7279" stroke="#6B7279"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Password</tspan><tspan x="4" y="13.63372093023256">Guessing</tspan></text></g><g class="subtechnique T1110.003" transform="translate(15, 82.55813953488372)"><rect class="cell" height="16.511627906976745" width="72.16666666666667" fill="#ffffff" stroke="#6B7279"/><rect class="cell" height="16.511627906976745" width="3" transform="translate(-3, 0)" fill="#6B7279" stroke="#6B7279"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Password</tspan><tspan x="4" y="13.63372093023256">Spraying</tspan></text></g></g><g class="tactic-label"><text font-size="6.604651162790699" fill="black" font-weight="bold"><tspan text-anchor="middle" x="43.583333333333336" y="10.755813953488373">Credential Access</tspan></text></g></g><g class="tactic discovery" transform="translate(523, 0)"><g class="techniques"><g class="technique T1046" transform="translate(0, 16.511627906976745)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffe766" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="black"><tspan x="4" y="5.877906976744186">Network</tspan><tspan x="4" y="13.63372093023256">Service Discovery</tspan></text></g><g class="technique T1087" transform="translate(0, 33.02325581395349)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="visible"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Account Discovery</tspan></text></g><g class="technique T1010" transform="translate(0, 99.06976744186046)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Application</tspan><tspan x="4" y="13.63372093023256">Window Discovery</tspan></text></g><g class="technique T1217" transform="translate(0, 115.58139534883722)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Browser Information</tspan><tspan x="4" y="13.63372093023256">Discovery</tspan></text></g><g class="technique T1622" transform="translate(0, 132.09302325581396)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Debugger Evasion</tspan></text></g><g class="technique T1652" transform="translate(0, 148.6046511627907)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Device</tspan><tspan x="4" y="13.63372093023256">Driver Discovery</tspan></text></g><g class="technique T1482" transform="translate(0, 165.11627906976744)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Domain</tspan><tspan x="4" y="13.63372093023256">Trust Discovery</tspan></text></g><g class="technique T1083" transform="translate(0, 181.62790697674419)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">File and Directory</tspan><tspan x="4" y="13.63372093023256">Discovery</tspan></text></g><g class="technique T1615" transform="translate(0, 198.13953488372093)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Group</tspan><tspan x="4" y="13.63372093023256">Policy Discovery</tspan></text></g><g class="technique T1654" transform="translate(0, 214.65116279069767)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Log Enumeration</tspan></text></g><g class="technique T1135" transform="translate(0, 231.16279069767444)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Network</tspan><tspan x="4" y="13.63372093023256">Share Discovery</tspan></text></g><g class="technique T1040" transform="translate(0, 247.67441860465118)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Network Sniffing</tspan></text></g><g class="technique T1201" transform="translate(0, 264.1860465116279)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Password</tspan><tspan x="4" y="13.63372093023256">Policy Discovery</tspan></text></g><g class="technique T1120" transform="translate(0, 280.69767441860466)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Peripheral</tspan><tspan x="4" y="13.63372093023256">Device Discovery</tspan></text></g><g class="technique T1069" transform="translate(0, 297.2093023255814)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Permission</tspan><tspan x="4" y="13.63372093023256">Groups Discovery</tspan></text></g><g class="technique T1057" transform="translate(0, 313.72093023255815)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Process Discovery</tspan></text></g><g class="technique T1012" transform="translate(0, 330.2325581395349)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Query Registry</tspan></text></g><g class="technique T1018" transform="translate(0, 346.74418604651163)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Remote</tspan><tspan x="4" y="13.63372093023256">System Discovery</tspan></text></g><g class="technique T1518" transform="translate(0, 363.25581395348837)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Software</tspan><tspan x="4" y="13.63372093023256">Discovery</tspan></text></g><g class="technique T1082" transform="translate(0, 379.76744186046506)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">System Information</tspan><tspan x="4" y="13.63372093023256">Discovery</tspan></text></g><g class="technique T1614" transform="translate(0, 396.27906976744185)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">System Location</tspan><tspan x="4" y="13.63372093023256">Discovery</tspan></text></g><g class="technique T1016" transform="translate(0, 412.79069767441865)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">System Network</tspan><tspan x="4" y="13.63372093023256">Configuration Discovery</tspan></text></g><g class="technique T1049" transform="translate(0, 429.30232558139534)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">System Network</tspan><tspan x="4" y="13.63372093023256">Connections Discovery</tspan></text></g><g class="technique T1033" transform="translate(0, 445.8139534883721)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">System Owner/User</tspan><tspan x="4" y="13.63372093023256">Discovery</tspan></text></g><g class="technique T1007" transform="translate(0, 462.3255813953489)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">System</tspan><tspan x="4" y="13.63372093023256">Service Discovery</tspan></text></g><g class="technique T1124" transform="translate(0, 478.83720930232556)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">System</tspan><tspan x="4" y="13.63372093023256">Time Discovery</tspan></text></g><g class="technique T1497" transform="translate(0, 495.34883720930236)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Virtualization/Sandbox</tspan><tspan x="4" y="13.63372093023256">Evasion</tspan></text></g></g><g class="subtechniques"><g class="subtechnique T1087.002" transform="translate(15, 49.53488372093023)"><rect class="cell" height="16.511627906976745" width="72.16666666666667" fill="#ffffff" stroke="#6B7279"/><rect class="cell" height="16.511627906976745" width="3" transform="translate(-3, 0)" fill="#6B7279" stroke="#6B7279"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="9.755813953488373">Domain Account</tspan></text></g><g class="subtechnique T1087.003" transform="translate(15, 66.04651162790698)"><rect class="cell" height="16.511627906976745" width="72.16666666666667" fill="#ffffff" stroke="#6B7279"/><rect class="cell" height="16.511627906976745" width="3" transform="translate(-3, 0)" fill="#6B7279" stroke="#6B7279"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Email Account</tspan></text></g><g class="subtechnique T1087.001" transform="translate(15, 82.55813953488372)"><rect class="cell" height="16.511627906976745" width="72.16666666666667" fill="#ffffff" stroke="#6B7279"/><rect class="cell" height="16.511627906976745" width="3" transform="translate(-3, 0)" fill="#6B7279" stroke="#6B7279"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Local Account</tspan></text></g></g><g class="tactic-label"><text font-size="6.604651162790699" fill="black" font-weight="bold"><tspan text-anchor="middle" x="43.583333333333336" y="11.755813953488373">Discovery</tspan></text></g></g><g class="tactic lateral-movement" transform="translate(610.1666666666667, 0)"><g class="techniques"><g class="technique T1210" transform="translate(0, 16.511627906976745)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Exploitation of</tspan><tspan x="4" y="13.63372093023256">Remote Services</tspan></text></g><g class="technique T1534" transform="translate(0, 33.02325581395349)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Internal</tspan><tspan x="4" y="13.63372093023256">Spearphishing</tspan></text></g><g class="technique T1570" transform="translate(0, 49.53488372093023)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Lateral</tspan><tspan x="4" y="13.63372093023256">Tool Transfer</tspan></text></g><g class="technique T1563" transform="translate(0, 66.04651162790698)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Remote Service</tspan><tspan x="4" y="13.63372093023256">Session Hijacking</tspan></text></g><g class="technique T1021" transform="translate(0, 82.55813953488372)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Remote Services</tspan></text></g><g class="technique T1091" transform="translate(0, 99.06976744186046)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Replication Through</tspan><tspan x="4" y="13.63372093023256">Removable Media</tspan></text></g><g class="technique T1072" transform="translate(0, 115.58139534883722)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Software</tspan><tspan x="4" y="13.63372093023256">Deployment Tools</tspan></text></g><g class="technique T1080" transform="translate(0, 132.09302325581396)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Taint</tspan><tspan x="4" y="13.63372093023256">Shared Content</tspan></text></g><g class="technique T1550" transform="translate(0, 148.6046511627907)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Use Alternate</tspan><tspan x="4" y="13.63372093023256">Authentication Material</tspan></text></g></g><g class="subtechniques"/><g class="tactic-label"><text font-size="6.604651162790699" fill="black" font-weight="bold"><tspan text-anchor="middle" x="43.583333333333336" y="10.755813953488373">Lateral Movement</tspan></text></g></g><g class="tactic collection" transform="translate(697.3333333333334, 0)"><g class="techniques"><g class="technique T1557" transform="translate(0, 16.511627906976745)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="9.755813953488373">Adversary-in-the-Middle</tspan></text></g><g class="technique T1560" transform="translate(0, 33.02325581395349)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Archive</tspan><tspan x="4" y="13.63372093023256">Collected Data</tspan></text></g><g class="technique T1123" transform="translate(0, 49.53488372093023)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Audio Capture</tspan></text></g><g class="technique T1119" transform="translate(0, 66.04651162790698)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Automated</tspan><tspan x="4" y="13.63372093023256">Collection</tspan></text></g><g class="technique T1185" transform="translate(0, 82.55813953488372)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Browser</tspan><tspan x="4" y="13.63372093023256">Session Hijacking</tspan></text></g><g class="technique T1115" transform="translate(0, 99.06976744186046)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Clipboard Data</tspan></text></g><g class="technique T1602" transform="translate(0, 115.58139534883722)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Data from Configuration</tspan><tspan x="4" y="13.63372093023256">Repository</tspan></text></g><g class="technique T1213" transform="translate(0, 132.09302325581396)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Data from Information</tspan><tspan x="4" y="13.63372093023256">Repositories</tspan></text></g><g class="technique T1005" transform="translate(0, 148.6046511627907)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Data</tspan><tspan x="4" y="13.63372093023256">from Local System</tspan></text></g><g class="technique T1039" transform="translate(0, 165.11627906976744)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Data from Network</tspan><tspan x="4" y="13.63372093023256">Shared Drive</tspan></text></g><g class="technique T1025" transform="translate(0, 181.62790697674419)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Data from</tspan><tspan x="4" y="13.63372093023256">Removable Media</tspan></text></g><g class="technique T1074" transform="translate(0, 198.13953488372093)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="11.755813953488373">Data Staged</tspan></text></g><g class="technique T1114" transform="translate(0, 214.65116279069767)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Email Collection</tspan></text></g><g class="technique T1056" transform="translate(0, 231.16279069767444)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Input Capture</tspan></text></g><g class="technique T1113" transform="translate(0, 247.67441860465118)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Screen Capture</tspan></text></g><g class="technique T1125" transform="translate(0, 264.1860465116279)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Video Capture</tspan></text></g></g><g class="subtechniques"/><g class="tactic-label"><text font-size="6.604651162790699" fill="black" font-weight="bold"><tspan text-anchor="middle" x="43.583333333333336" y="11.755813953488373">Collection</tspan></text></g></g><g class="tactic command-and-control" transform="translate(784.5, 0)"><g class="techniques"><g class="technique T1071" transform="translate(0, 16.511627906976745)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffe766" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="visible"/><text font-size="4.403100775193798" fill="black"><tspan x="4" y="5.877906976744186">Application</tspan><tspan x="4" y="13.63372093023256">Layer Protocol</tspan></text></g><g class="technique T1092" transform="translate(0, 99.06976744186046)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Communication Through</tspan><tspan x="4" y="13.63372093023256">Removable Media</tspan></text></g><g class="technique T1659" transform="translate(0, 115.58139534883722)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Content Injection</tspan></text></g><g class="technique T1132" transform="translate(0, 132.09302325581396)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Data Encoding</tspan></text></g><g class="technique T1001" transform="translate(0, 148.6046511627907)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Data Obfuscation</tspan></text></g><g class="technique T1568" transform="translate(0, 165.11627906976744)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Dynamic</tspan><tspan x="4" y="13.63372093023256">Resolution</tspan></text></g><g class="technique T1573" transform="translate(0, 181.62790697674419)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Encrypted Channel</tspan></text></g><g class="technique T1008" transform="translate(0, 198.13953488372093)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Fallback Channels</tspan></text></g><g class="technique T1105" transform="translate(0, 214.65116279069767)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Ingress</tspan><tspan x="4" y="13.63372093023256">Tool Transfer</tspan></text></g><g class="technique T1104" transform="translate(0, 231.16279069767444)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Multi-Stage</tspan><tspan x="4" y="13.63372093023256">Channels</tspan></text></g><g class="technique T1095" transform="translate(0, 247.67441860465118)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Non-Application</tspan><tspan x="4" y="13.63372093023256">Layer Protocol</tspan></text></g><g class="technique T1571" transform="translate(0, 264.1860465116279)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Non-Standard Port</tspan></text></g><g class="technique T1572" transform="translate(0, 280.69767441860466)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Protocol</tspan><tspan x="4" y="13.63372093023256">Tunneling</tspan></text></g><g class="technique T1090" transform="translate(0, 297.2093023255814)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="11.755813953488373">Proxy</tspan></text></g><g class="technique T1219" transform="translate(0, 313.72093023255815)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Remote</tspan><tspan x="4" y="13.63372093023256">Access Software</tspan></text></g><g class="technique T1205" transform="translate(0, 330.2325581395349)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Traffic Signaling</tspan></text></g><g class="technique T1102" transform="translate(0, 346.74418604651163)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="11.755813953488373">Web Service</tspan></text></g></g><g class="subtechniques"><g class="subtechnique T1071.001" transform="translate(15, 33.02325581395349)"><rect class="cell" height="16.511627906976745" width="72.16666666666667" fill="#ffe766" stroke="#6B7279"/><rect class="cell" height="16.511627906976745" width="3" transform="translate(-3, 0)" fill="#6B7279" stroke="#6B7279"/><text font-size="4.403100775193798" fill="black"><tspan x="4" y="10.755813953488373">Web Protocols</tspan></text></g><g class="subtechnique T1071.004" transform="translate(15, 49.53488372093023)"><rect class="cell" height="16.511627906976745" width="72.16666666666667" fill="#ffffff" stroke="#6B7279"/><rect class="cell" height="16.511627906976745" width="3" transform="translate(-3, 0)" fill="#6B7279" stroke="#6B7279"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="11.755813953488373">DNS</tspan></text></g><g class="subtechnique T1071.002" transform="translate(15, 66.04651162790698)"><rect class="cell" height="16.511627906976745" width="72.16666666666667" fill="#ffffff" stroke="#6B7279"/><rect class="cell" height="16.511627906976745" width="3" transform="translate(-3, 0)" fill="#6B7279" stroke="#6B7279"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">File Transfer</tspan><tspan x="4" y="13.63372093023256">Protocols</tspan></text></g><g class="subtechnique T1071.003" transform="translate(15, 82.55813953488372)"><rect class="cell" height="16.511627906976745" width="72.16666666666667" fill="#ffffff" stroke="#6B7279"/><rect class="cell" height="16.511627906976745" width="3" transform="translate(-3, 0)" fill="#6B7279" stroke="#6B7279"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="9.755813953488373">Mail Protocols</tspan></text></g></g><g class="tactic-label"><text font-size="6.604651162790699" fill="black" font-weight="bold"><tspan text-anchor="middle" x="43.583333333333336" y="5.877906976744186">Command</tspan><tspan text-anchor="middle" x="43.583333333333336" y="13.63372093023256">and Control</tspan></text></g></g><g class="tactic exfiltration" transform="translate(871.6666666666667, 0)"><g class="techniques"><g class="technique T1020" transform="translate(0, 16.511627906976745)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Automated</tspan><tspan x="4" y="13.63372093023256">Exfiltration</tspan></text></g><g class="technique T1030" transform="translate(0, 33.02325581395349)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Data Transfer</tspan><tspan x="4" y="13.63372093023256">Size Limits</tspan></text></g><g class="technique T1048" transform="translate(0, 49.53488372093023)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Exfiltration Over</tspan><tspan x="4" y="13.63372093023256">Alternative Protocol</tspan></text></g><g class="technique T1041" transform="translate(0, 66.04651162790698)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Exfiltration</tspan><tspan x="4" y="13.63372093023256">Over C2 Channel</tspan></text></g><g class="technique T1011" transform="translate(0, 82.55813953488372)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Exfiltration Over</tspan><tspan x="4" y="13.63372093023256">Other Network Medium</tspan></text></g><g class="technique T1052" transform="translate(0, 99.06976744186046)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Exfiltration Over</tspan><tspan x="4" y="13.63372093023256">Physical Medium</tspan></text></g><g class="technique T1567" transform="translate(0, 115.58139534883722)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Exfiltration</tspan><tspan x="4" y="13.63372093023256">Over Web Service</tspan></text></g><g class="technique T1029" transform="translate(0, 132.09302325581396)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Scheduled</tspan><tspan x="4" y="13.63372093023256">Transfer</tspan></text></g></g><g class="subtechniques"/><g class="tactic-label"><text font-size="6.604651162790699" fill="black" font-weight="bold"><tspan text-anchor="middle" x="43.583333333333336" y="10.755813953488373">Exfiltration</tspan></text></g></g><g class="tactic impact" transform="translate(958.8333333333334, 0)"><g class="techniques"><g class="technique T1531" transform="translate(0, 16.511627906976745)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Account</tspan><tspan x="4" y="13.63372093023256">Access Removal</tspan></text></g><g class="technique T1485" transform="translate(0, 33.02325581395349)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Data Destruction</tspan></text></g><g class="technique T1486" transform="translate(0, 49.53488372093023)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Data Encrypted</tspan><tspan x="4" y="13.63372093023256">for Impact</tspan></text></g><g class="technique T1565" transform="translate(0, 66.04651162790698)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Data Manipulation</tspan></text></g><g class="technique T1491" transform="translate(0, 82.55813953488372)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="11.755813953488373">Defacement</tspan></text></g><g class="technique T1561" transform="translate(0, 99.06976744186046)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="11.755813953488373">Disk Wipe</tspan></text></g><g class="technique T1499" transform="translate(0, 115.58139534883722)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Endpoint</tspan><tspan x="4" y="13.63372093023256">Denial of Service</tspan></text></g><g class="technique T1657" transform="translate(0, 132.09302325581396)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Financial Theft</tspan></text></g><g class="technique T1495" transform="translate(0, 148.6046511627907)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Firmware</tspan><tspan x="4" y="13.63372093023256">Corruption</tspan></text></g><g class="technique T1490" transform="translate(0, 165.11627906976744)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Inhibit</tspan><tspan x="4" y="13.63372093023256">System Recovery</tspan></text></g><g class="technique T1498" transform="translate(0, 181.62790697674419)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,12" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Network</tspan><tspan x="4" y="13.63372093023256">Denial of Service</tspan></text></g><g class="technique T1496" transform="translate(0, 198.13953488372093)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">Resource</tspan><tspan x="4" y="13.63372093023256">Hijacking</tspan></text></g><g class="technique T1489" transform="translate(0, 214.65116279069767)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="10.755813953488373">Service Stop</tspan></text></g><g class="technique T1529" transform="translate(0, 231.16279069767444)"><rect class="cell" height="16.511627906976745" width="87.16666666666667" fill="#ffffff" stroke="#6B7279"/><polygon class="sidebar" transform="translate(0, 16.511627906976745)" points="0,0 12,0 12,0" fill="#6B7279" visibility="hidden"/><text font-size="4.403100775193798" fill="#000000"><tspan x="4" y="5.877906976744186">System</tspan><tspan x="4" y="13.63372093023256">Shutdown/Reboot</tspan></text></g></g><g class="subtechniques"/><g class="tactic-label"><text font-size="6.604651162790699" fill="black" font-weight="bold"><tspan text-anchor="middle" x="43.583333333333336" y="11.755813953488373">Impact</tspan></text></g></g></g></g></g></svg></div>
+  </div>
+
+  <!-- =========== PLAYBOOKS =========== -->
+  <h2>Automated response (SOAR)</h2>
+  <div class="panel">
+    <table>
+      <thead><tr>
+        <th>Playbook</th><th style="text-align:right">Total runs</th>
+        <th>Success</th><th>Partial</th><th>Failed</th><th>Skipped</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td><code>privilege_escalation_response</code></td>
+          <td style="text-align:right"><strong>72</strong></td>
+          <td><span class="status success">72</span></td>
+          <td><span class="status partial">0</span></td>
+          <td><span class="status failed">0</span></td>
+          <td><span class="status skipped">0</span></td>
+        </tr>
+        <tr>
+          <td><code>brute_force_response</code></td>
+          <td style="text-align:right"><strong>2</strong></td>
+          <td><span class="status success">2</span></td>
+          <td><span class="status partial">0</span></td>
+          <td><span class="status failed">0</span></td>
+          <td><span class="status skipped">0</span></td>
+        </tr>
+        <tr>
+          <td><code>c2_beacon_response</code></td>
+          <td style="text-align:right"><strong>1</strong></td>
+          <td><span class="status success">1</span></td>
+          <td><span class="status partial">0</span></td>
+          <td><span class="status failed">0</span></td>
+          <td><span class="status skipped">0</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- =========== ALERT DETAILS =========== -->
+  <h2>Alert catalogue</h2>
+    <h3>
+      <span class="sev critical">critical</span>
+      &nbsp;2 alerts
+    </h3>
+    <div class="panel panel-alt">
+      <table>
+        <thead><tr>
+          <th>Time (UTC)</th><th>Rule</th><th>Source IP</th>
+          <th>User</th><th>ATT&amp;CK</th><th>Description</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="mono">04-22 17:09</span></td>
+            <td><code>ML-IF-001</code> IsolationForestAnomaly</td>
+            <td><code>10.0.1.15</code></td>
+            <td>administrator</td>
+            <td><code>T1078</code></td>
+            <td>Isolation Forest flagged user=administrator on 2026-04-22 (anomaly_score=0.005). Top-3: unique_ips (z=+2.90), unique_endpoints (z=+1.90), me</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 17:09</span></td>
+            <td><code>ML-IF-001</code> IsolationForestAnomaly</td>
+            <td><code>10.0.1.46</code></td>
+            <td>svc_backup</td>
+            <td><code>T1078</code></td>
+            <td>Isolation Forest flagged user=svc_backup on 2026-04-22 (anomaly_score=0.042). Top-3: unique_ips (z=+3.87), unique_endpoints (z=+2.53), media</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>
+      <span class="sev high">high</span>
+      &nbsp;24 alerts
+    </h3>
+    <div class="panel panel-alt">
+      <table>
+        <thead><tr>
+          <th>Time (UTC)</th><th>Rule</th><th>Source IP</th>
+          <th>User</th><th>ATT&amp;CK</th><th>Description</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="mono">04-22 17:09</span></td>
+            <td><code>ML-BEACON-001</code> BeaconingDetected</td>
+            <td><code>10.0.1.5</code></td>
+            <td>-</td>
+            <td><code>T1071.001</code></td>
+            <td>Beaconing: 10.0.1.5 -> 185.220.101.7 n=40 median=60s cv=0.042</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R10</code> ImpossibleTravelRule</td>
+            <td><code>10.0.1.52</code></td>
+            <td>charlie</td>
+            <td><code>T1078</code></td>
+            <td>User 'charlie' logged in from 42 distinct IPs within the 60-min window (71 violating pair(s); example: 10.0.1.52 -> 203.0.113.5 in 611s). Ge</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R10</code> ImpossibleTravelRule</td>
+            <td><code>192.168.1.17</code></td>
+            <td>sonia</td>
+            <td><code>T1078</code></td>
+            <td>User 'sonia' logged in from 44 distinct IPs within the 60-min window (73 violating pair(s); example: 192.168.1.17 -> 10.0.1.10 in 2703s). Ge</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R10</code> ImpossibleTravelRule</td>
+            <td><code>10.0.1.31</code></td>
+            <td>eric</td>
+            <td><code>T1078</code></td>
+            <td>User 'eric' logged in from 38 distinct IPs within the 60-min window (61 violating pair(s); example: 10.0.1.31 -> 192.168.1.29 in 2369s). Geo</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R10</code> ImpossibleTravelRule</td>
+            <td><code>10.0.1.54</code></td>
+            <td>hannah</td>
+            <td><code>T1078</code></td>
+            <td>User 'hannah' logged in from 31 distinct IPs within the 60-min window (39 violating pair(s); example: 10.0.1.54 -> 10.0.1.20 in 1118s). Geo </td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R10</code> ImpossibleTravelRule</td>
+            <td><code>10.0.1.36</code></td>
+            <td>george</td>
+            <td><code>T1078</code></td>
+            <td>User 'george' logged in from 42 distinct IPs within the 60-min window (74 violating pair(s); example: 10.0.1.36 -> 192.168.1.39 in 167s). Ge</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R10</code> ImpossibleTravelRule</td>
+            <td><code>192.168.1.25</code></td>
+            <td>mohit</td>
+            <td><code>T1078</code></td>
+            <td>User 'mohit' logged in from 41 distinct IPs within the 60-min window (53 violating pair(s); example: 192.168.1.25 -> 10.0.1.42 in 3372s). Ge</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R10</code> ImpossibleTravelRule</td>
+            <td><code>192.168.1.20</code></td>
+            <td>karan</td>
+            <td><code>T1078</code></td>
+            <td>User 'karan' logged in from 39 distinct IPs within the 60-min window (92 violating pair(s); example: 192.168.1.20 -> 10.0.1.50 in 2186s). Ge</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R10</code> ImpossibleTravelRule</td>
+            <td><code>10.0.1.50</code></td>
+            <td>leena</td>
+            <td><code>T1078</code></td>
+            <td>User 'leena' logged in from 46 distinct IPs within the 60-min window (97 violating pair(s); example: 10.0.1.50 -> 192.168.1.31 in 1746s). Ge</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R10</code> ImpossibleTravelRule</td>
+            <td><code>192.168.1.16</code></td>
+            <td>bob</td>
+            <td><code>T1078</code></td>
+            <td>User 'bob' logged in from 40 distinct IPs within the 60-min window (77 violating pair(s); example: 192.168.1.16 -> 192.168.1.11 in 537s). Ge</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R10</code> ImpossibleTravelRule</td>
+            <td><code>10.0.1.29</code></td>
+            <td>svc_backup</td>
+            <td><code>T1078</code></td>
+            <td>User 'svc_backup' logged in from 39 distinct IPs within the 60-min window (49 violating pair(s); example: 10.0.1.29 -> 10.0.1.52 in 837s). G</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R10</code> ImpossibleTravelRule</td>
+            <td><code>10.0.1.11</code></td>
+            <td>julia</td>
+            <td><code>T1078</code></td>
+            <td>User 'julia' logged in from 38 distinct IPs within the 60-min window (64 violating pair(s); example: 10.0.1.11 -> 104.18.22.33 in 3462s). Ge</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R10</code> ImpossibleTravelRule</td>
+            <td><code>104.18.22.33</code></td>
+            <td>ian</td>
+            <td><code>T1078</code></td>
+            <td>User 'ian' logged in from 33 distinct IPs within the 60-min window (41 violating pair(s); example: 104.18.22.33 -> 10.0.1.56 in 3351s). Geo </td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R10</code> ImpossibleTravelRule</td>
+            <td><code>10.0.1.50</code></td>
+            <td>diana</td>
+            <td><code>T1078</code></td>
+            <td>User 'diana' logged in from 28 distinct IPs within the 60-min window (44 violating pair(s); example: 10.0.1.50 -> 192.168.1.28 in 872s). Geo</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R10</code> ImpossibleTravelRule</td>
+            <td><code>10.0.1.31</code></td>
+            <td>priya</td>
+            <td><code>T1078</code></td>
+            <td>User 'priya' logged in from 32 distinct IPs within the 60-min window (44 violating pair(s); example: 10.0.1.31 -> 10.0.1.50 in 643s). Geo ch</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R10</code> ImpossibleTravelRule</td>
+            <td><code>192.168.1.35</code></td>
+            <td>fiona</td>
+            <td><code>T1078</code></td>
+            <td>User 'fiona' logged in from 38 distinct IPs within the 60-min window (61 violating pair(s); example: 192.168.1.35 -> 10.0.1.51 in 687s). Geo</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R10</code> ImpossibleTravelRule</td>
+            <td><code>34.120.7.9</code></td>
+            <td>raj</td>
+            <td><code>T1078</code></td>
+            <td>User 'raj' logged in from 33 distinct IPs within the 60-min window (62 violating pair(s); example: 34.120.7.9 -> 192.168.1.36 in 2950s). Geo</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R10</code> ImpossibleTravelRule</td>
+            <td><code>192.168.1.10</code></td>
+            <td>neeraj</td>
+            <td><code>T1078</code></td>
+            <td>User 'neeraj' logged in from 41 distinct IPs within the 60-min window (67 violating pair(s); example: 192.168.1.10 -> 192.168.1.14 in 2988s)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R10</code> ImpossibleTravelRule</td>
+            <td><code>10.0.1.28</code></td>
+            <td>alice</td>
+            <td><code>T1078</code></td>
+            <td>User 'alice' logged in from 40 distinct IPs within the 60-min window (65 violating pair(s); example: 10.0.1.28 -> 192.168.1.36 in 1107s). Ge</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R10</code> ImpossibleTravelRule</td>
+            <td><code>10.0.1.32</code></td>
+            <td>root</td>
+            <td><code>T1078</code></td>
+            <td>User 'root' logged in from 36 distinct IPs within the 60-min window (47 violating pair(s); example: 10.0.1.32 -> 192.168.1.29 in 2706s). Geo</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R10</code> ImpossibleTravelRule</td>
+            <td><code>203.0.113.5</code></td>
+            <td>administrator</td>
+            <td><code>T1078</code></td>
+            <td>User 'administrator' logged in from 41 distinct IPs within the 60-min window (89 violating pair(s); example: 203.0.113.5 -> 192.168.1.29 in </td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R8</code> SQLiAttemptRule</td>
+            <td><code>198.51.100.42</code></td>
+            <td>-</td>
+            <td><code>T1190</code></td>
+            <td>18 SQL-injection attempt(s) from 198.51.100.42 (2026-04-21T04:29:13 - 2026-04-21T04:29:47)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R4</code> CredStuffingRule</td>
+            <td><code>45.142.120.44</code></td>
+            <td>mohit</td>
+            <td><code>T1110.004</code></td>
+            <td>Successful login by 'mohit' from 45.142.120.44 after 60 failed attempts in prior 15 min</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R1</code> SSHBruteForceRule</td>
+            <td><code>45.142.120.44</code></td>
+            <td>-</td>
+            <td><code>T1110</code></td>
+            <td>60 SSH login failures from 45.142.120.44 within 5 min (2026-04-20T10:29:13 - 2026-04-20T10:34:09)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>
+      <span class="sev medium">medium</span>
+      &nbsp;53 alerts
+    </h3>
+    <div class="panel panel-alt">
+      <table>
+        <thead><tr>
+          <th>Time (UTC)</th><th>Rule</th><th>Source IP</th>
+          <th>User</th><th>ATT&amp;CK</th><th>Description</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R7</code> PortScanRule</td>
+            <td><code>203.0.113.88</code></td>
+            <td>-</td>
+            <td><code>T1046</code></td>
+            <td>20 distinct dst ports from 203.0.113.88 within 60s (2026-04-21T22:29:32.017707); sample ports ['1524', '1569', '1615', '1759', '177', '1912'</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>192.168.1.32</code></td>
+            <td>mohit</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'mohit' logged in at 2026-04-22T05:16:00+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>192.168.1.17</code></td>
+            <td>administrator</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'administrator' logged in at 2026-04-22T04:29:17+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>10.0.1.46</code></td>
+            <td>svc_backup</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'svc_backup' logged in at 2026-04-22T04:16:44+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>10.0.1.40</code></td>
+            <td>svc_backup</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'svc_backup' logged in at 2026-04-22T04:02:42+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>52.86.12.14</code></td>
+            <td>root</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'root' logged in at 2026-04-22T03:50:48+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>10.10.4.23</code></td>
+            <td>mohit</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'mohit' logged in at 2026-04-22T03:30:12+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>10.0.1.37</code></td>
+            <td>mohit</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'mohit' logged in at 2026-04-21T05:49:05+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>10.0.1.31</code></td>
+            <td>svc_backup</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'svc_backup' logged in at 2026-04-21T05:23:44+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>192.168.1.37</code></td>
+            <td>mohit</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'mohit' logged in at 2026-04-21T04:42:42+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>10.0.1.59</code></td>
+            <td>svc_backup</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'svc_backup' logged in at 2026-04-21T04:36:02+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>52.86.12.14</code></td>
+            <td>root</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'root' logged in at 2026-04-21T04:35:49+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>192.168.1.38</code></td>
+            <td>root</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'root' logged in at 2026-04-21T04:08:32+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>10.0.1.24</code></td>
+            <td>mohit</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'mohit' logged in at 2026-04-21T03:55:34+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>192.168.1.28</code></td>
+            <td>root</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'root' logged in at 2026-04-21T03:54:52+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>192.168.1.23</code></td>
+            <td>mohit</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'mohit' logged in at 2026-04-21T03:38:39+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>10.0.1.22</code></td>
+            <td>svc_backup</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'svc_backup' logged in at 2026-04-21T03:09:03+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>10.0.1.16</code></td>
+            <td>svc_backup</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'svc_backup' logged in at 2026-04-20T05:20:20+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>203.0.113.5</code></td>
+            <td>administrator</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'administrator' logged in at 2026-04-20T05:17:35+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>10.0.1.25</code></td>
+            <td>svc_backup</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'svc_backup' logged in at 2026-04-20T04:46:07+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>10.0.1.47</code></td>
+            <td>root</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'root' logged in at 2026-04-20T04:43:20+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>192.168.1.17</code></td>
+            <td>mohit</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'mohit' logged in at 2026-04-20T04:34:04+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>10.0.1.18</code></td>
+            <td>mohit</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'mohit' logged in at 2026-04-20T03:31:27+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>10.0.1.59</code></td>
+            <td>mohit</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'mohit' logged in at 2026-04-20T03:06:15+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>192.168.1.28</code></td>
+            <td>svc_backup</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'svc_backup' logged in at 2026-04-20T00:32:48+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>10.0.1.21</code></td>
+            <td>root</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'root' logged in at 2026-04-19T05:46:23+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>192.168.1.14</code></td>
+            <td>administrator</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'administrator' logged in at 2026-04-19T05:43:59+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>192.168.1.24</code></td>
+            <td>root</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'root' logged in at 2026-04-19T05:38:19+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>192.168.1.12</code></td>
+            <td>administrator</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'administrator' logged in at 2026-04-19T05:36:22+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>10.0.1.27</code></td>
+            <td>root</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'root' logged in at 2026-04-19T04:30:00+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>192.168.1.12</code></td>
+            <td>root</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'root' logged in at 2026-04-19T04:21:14+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>192.168.1.12</code></td>
+            <td>administrator</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'administrator' logged in at 2026-04-19T03:57:28+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>10.0.1.26</code></td>
+            <td>root</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'root' logged in at 2026-04-19T03:40:15+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>10.0.1.45</code></td>
+            <td>administrator</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'administrator' logged in at 2026-04-19T03:02:32+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>10.0.1.46</code></td>
+            <td>administrator</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'administrator' logged in at 2026-04-19T01:01:59+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>104.18.22.33</code></td>
+            <td>root</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'root' logged in at 2026-04-18T05:52:25+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>10.0.1.16</code></td>
+            <td>svc_backup</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'svc_backup' logged in at 2026-04-18T05:01:57+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>10.0.1.55</code></td>
+            <td>mohit</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'mohit' logged in at 2026-04-18T05:01:03+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>10.0.1.51</code></td>
+            <td>svc_backup</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'svc_backup' logged in at 2026-04-18T04:54:42+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+          <tr>
+            <td><span class="mono">04-22 16:43</span></td>
+            <td><code>R5</code> OffHoursAdminLoginRule</td>
+            <td><code>192.168.1.13</code></td>
+            <td>mohit</td>
+            <td><code>T1078</code></td>
+            <td>Admin 'mohit' logged in at 2026-04-18T04:05:59+05:30 (off-hours window 22:00-06:00 Asia/Kolkata)</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="color:var(--muted); font-size:12px; margin-top:6px;">
+        &hellip; 13 more medium alerts truncated for readability.
+      </p>
+    </div>
+
+  <!-- =========== RECOMMENDATIONS =========== -->
+  <h2>Recommendations</h2>
+  <div class="panel">
+    <ol style="margin:0; padding-left:20px; line-height:1.8">
+      <li><strong>Investigate high-severity alerts first.</strong>
+        26 alerts were categorised as
+        high or critical &ndash; review the linked evidence bundles under
+        <code>evidence/&lt;alert_id&gt;/</code>.</li>
+      <li><strong>Confirm blocklist coverage.</strong>
+        The top attacking IPs should already be in <code>evidence/blocklist.txt</code>
+        via the brute-force playbook. Verify that your perimeter firewall has
+        ingested this list.</li>
+      <li><strong>Prioritise detection tuning on:</strong>
+          <code>T1078</code>,          <code>T1071.001</code>,          <code>T1190</code>        &ndash; these are the most-observed techniques in this window.</li>
+      <li><strong>Review ML model drift.</strong>
+        Re-train the Isolation Forest baseline monthly using
+        <code>python main.py --train-ml</code> so it adapts to legitimate
+        behaviour changes (seasonal logins, new services, etc.).</li>
+      <li><strong>Promote playbook outcomes.</strong>
+        Tickets in <code>evidence/incidents.jsonl</code> should be imported
+        into your ticketing system; Slack notifications in
+        <code>evidence/slack_sent.jsonl</code> should be reviewed by the
+        on-call analyst.</li>
+    </ol>
+  </div>
+
+  <footer>
+    IR Automation Tool &ndash; SOC Edition
+    &middot; v1.0
+    &middot; generated 2026-04-22 18:33 UTC
+      &middot; <a href="https://github.com/mohitnanda786">github.com/mohitnanda786</a>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,123 @@
+# =====================================================================
+# IR Automation Tool - SOC Edition
+# Project configuration
+# =====================================================================
+# Secrets (API keys, webhook URLs) live in .env -- NEVER in this file.
+# Everything here is non-sensitive, safe to commit.
+# =====================================================================
+
+general:
+  version: "1.0"
+  author: "Mohit Nanda"
+  github_url: "github.com/mohitnanda786"
+  log_level: "INFO"              # DEBUG | INFO | WARNING | ERROR
+  timezone: "Asia/Kolkata"       # IANA tz used for "off-hours login" rules (IST)
+  db_path: "events.db"           # SQLite file for the event store
+  log_file: "logs/ir.log"        # loguru sink (rotated)
+
+# ---------------------------------------------------------------------
+# Phase 2 - rule-based detection thresholds
+# ---------------------------------------------------------------------
+detection:
+  admins:
+    - "root"
+    - "administrator"
+    - "mohit"
+    - "svc_backup"
+
+  brute_force:
+    min_failures: 5
+    window_minutes: 5
+
+  windows_brute_force:
+    min_failures: 5
+    window_minutes: 10
+
+  cred_stuffing:
+    prior_failures: 3
+    lookback_minutes: 15
+
+  off_hours:
+    start_hour: 22               # inclusive
+    end_hour: 6                  # exclusive
+
+  admin_endpoint:
+    path_contains: "/admin"
+    new_ip_days: 30
+
+  port_scan:
+    distinct_ports: 20
+    window_seconds: 60
+
+  priv_esc:
+    follow_up_minutes: 5
+
+  impossible_travel:
+    window_minutes: 60
+
+# ---------------------------------------------------------------------
+# Phase 3 - threat intel enrichment
+# ---------------------------------------------------------------------
+enrichment:
+  abuseipdb_enabled: true
+  virustotal_enabled: true
+  shodan_enabled: true
+  misp_enabled: false
+  cache_ttl_hours: 24
+  cache_dir: "enrichment/cache"
+  max_workers: 8
+  request_timeout_seconds: 10
+
+# ---------------------------------------------------------------------
+# Phase 4 - ML anomaly detection
+# ---------------------------------------------------------------------
+ml:
+  isolation_forest:
+    contamination: 0.05
+    n_estimators: 200
+    random_state: 42
+    anomaly_score_threshold: -0.05
+  dbscan:
+    eps: 0.5
+    min_samples: 3
+  beaconing:
+    min_connections: 20
+    max_coefficient_of_variation: 0.15
+    min_median_interval_seconds: 10
+    max_median_interval_seconds: 3600
+  models_dir: "models"
+
+# ---------------------------------------------------------------------
+# Phase 6 - playbook engine (SOAR)
+# ---------------------------------------------------------------------
+playbooks:
+  enabled: true
+  playbooks_dir: "playbooks"
+  blocklist_path: "blocklist.txt"            # one IP per line (simulates firewall)
+  incidents_path: "evidence/incidents.jsonl" # one JSON ticket per line
+  slack_out_path: "evidence/slack_sent.jsonl" # offline fallback when SLACK_WEBHOOK_URL unset
+  evidence_dir: "evidence"                   # per-alert subfolders for snapshotted events
+  min_severity_default: "medium"             # floor applied when a playbook has no trigger
+
+# ---------------------------------------------------------------------
+# Phase 7 - ELK shipping
+# ---------------------------------------------------------------------
+elk:
+  enabled: false                         # flip to true once docker compose is up
+  elasticsearch_url: "http://localhost:9200"
+  kibana_url: "http://localhost:5601"
+  events_index: "ir-events"              # time-suffixed at ship time -> ir-events-YYYY.MM.DD
+  alerts_index: "ir-alerts"
+  runs_index: "ir-playbook-runs"
+  request_timeout_seconds: 30
+  bulk_chunk_size: 500
+  # Override via ENV: ELASTICSEARCH_URL, KIBANA_URL, ELASTICSEARCH_API_KEY
+
+# ---------------------------------------------------------------------
+# Phase 8 - HTML / PDF incident report
+# ---------------------------------------------------------------------
+reporting:
+  output_dir: "reports"                  # HTML + PDF files land here
+  include_attack_heatmap: true           # embed docs/attack_heatmap.svg inline
+  pdf_enabled: false                     # CLI default; --pdf flag overrides
+  # PDF requires WeasyPrint + GTK3 runtime on Windows. HTML always renders.
