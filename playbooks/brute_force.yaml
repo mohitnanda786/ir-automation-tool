@@ -1,0 +1,18 @@
+name: brute_force_response
+description: >
+  Containment workflow for SSH / Windows brute-force and credential-stuffing
+  alerts. Blocks the attacker IP, notifies the SOC channel, opens an incident
+  ticket, and snapshots raw log lines for chain-of-custody.
+
+trigger:
+  rule_ids:
+    - R1   # SSHBruteForceRule
+    - R2   # WindowsBruteForceRule
+    - R4   # CredStuffingRule
+  min_severity: medium
+
+actions:
+  - block_ip
+  - notify_slack
+  - create_ticket
+  - snapshot_evidence

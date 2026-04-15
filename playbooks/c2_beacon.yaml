@@ -1,0 +1,18 @@
+name: c2_beacon_response
+description: >
+  Contain outbound command-and-control beaconing detected by the ML engine.
+  Blocks the suspected C2 destination, notifies the SOC, files a P1/P2
+  ticket, and preserves packet-source events as evidence.
+
+trigger:
+  rule_ids:
+    - ML-BEACON-001
+  attack_techniques:
+    - T1071        # Application Layer Protocol (plus T1071.001 web beacons)
+  min_severity: high
+
+actions:
+  - block_ip
+  - notify_slack
+  - create_ticket
+  - snapshot_evidence

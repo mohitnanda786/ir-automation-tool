@@ -1,0 +1,20 @@
+name: privilege_escalation_response
+description: >
+  High-priority workflow for privilege escalation, sudo abuse, and
+  impossible-travel admin logins. Auto-blocking is deliberately OMITTED
+  because these rules often fire on legitimate admin accounts - a human
+  analyst should approve containment. We still notify, file a ticket,
+  and snapshot evidence immediately.
+
+trigger:
+  rule_ids:
+    - R3    # SudoAbuseRule
+    - R5    # OffHoursAdminLoginRule
+    - R9    # PrivEscRule
+    - R10   # ImpossibleTravelRule
+  min_severity: medium
+
+actions:
+  - notify_slack
+  - create_ticket
+  - snapshot_evidence
