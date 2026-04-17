@@ -1,0 +1,4 @@
+{"attributes":{"fieldFormatMap":"{}","name":"ir-events","timeFieldName":"timestamp","title":"ir-events*"},"coreMigrationVersion":"8.8.0","id":"ir-events-view","managed":false,"references":[],"type":"index-pattern","typeMigrationVersion":"8.0.0","version":"WzEsMV0="}
+{"attributes":{"fieldFormatMap":"{}","name":"ir-alerts","timeFieldName":"created_at","title":"ir-alerts*"},"coreMigrationVersion":"8.8.0","id":"ir-alerts-view","managed":false,"references":[],"type":"index-pattern","typeMigrationVersion":"8.0.0","version":"WzIsMV0="}
+{"attributes":{"fieldFormatMap":"{}","name":"ir-playbook-runs","timeFieldName":"executed_at","title":"ir-playbook-runs*"},"coreMigrationVersion":"8.8.0","id":"ir-playbook-runs-view","managed":false,"references":[],"type":"index-pattern","typeMigrationVersion":"8.0.0","version":"WzMsMV0="}
+{"excludedObjects":[],"excludedObjectsCount":0,"exportedCount":3,"missingRefCount":0,"missingReferences":[]}

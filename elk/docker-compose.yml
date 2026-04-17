@@ -1,0 +1,68 @@
+# =====================================================================
+# IR Automation Tool - ELK stack (Phase 7)
+# =====================================================================
+# Single-node Elasticsearch + Kibana for local demos. Security is
+# deliberately disabled so the Python shipper can use plain HTTP - DO
+# NOT deploy this file as-is to production.
+#
+# Memory profile: ES uses 1GB heap (ES_JAVA_OPTS), Kibana ~300MB.
+# Total footprint ~1.8GB, well within the 8GB WSL2 allocation.
+#
+# Boot:      docker compose -f elk/docker-compose.yml up -d
+# Health:    curl http://localhost:9200
+# Kibana:    http://localhost:5601  (no login required)
+# Teardown:  docker compose -f elk/docker-compose.yml down -v
+# =====================================================================
+
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.3
+    container_name: ir-elasticsearch
+    environment:
+      - node.name=ir-es-01
+      - cluster.name=ir-automation
+      - discovery.type=single-node
+      - bootstrap.memory_lock=true
+      - xpack.security.enabled=false
+      - xpack.security.http.ssl.enabled=false
+      - xpack.security.transport.ssl.enabled=false
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+      - ingest.geoip.downloader.enabled=false
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    ports:
+      - "9200:9200"
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health | grep -E 'yellow|green' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.15.3
+    container_name: ir-kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+      - SERVER_PUBLICBASEURL=http://localhost:5601
+      - XPACK_REPORTING_ROLES_ENABLED=false
+      - TELEMETRY_OPTIN=false
+    ports:
+      - "5601:5601"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:5601/api/status | grep -E '\"level\":\"available\"' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+volumes:
+  es-data:
+    driver: local
