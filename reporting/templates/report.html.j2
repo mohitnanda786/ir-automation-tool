@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>IR Automation Report - {{ data.generated_at.strftime('%Y-%m-%d %H:%M UTC') }}</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #111936;
+    --panel-alt: #0d1429;
+    --border: #23305a;
+    --text: #e7ecff;
+    --muted: #8290c0;
+    --accent: #4ea8ff;
+    --accent-2: #9f7bff;
+    --crit: #ff4d6d;
+    --high: #ff8f3c;
+    --med: #ffd166;
+    --low: #6fd8a0;
+    --good: #6fd8a0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 32px 28px 80px;
+  }
+  header.hero {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 24px;
+    margin-bottom: 28px;
+  }
+  header.hero h1 {
+    margin: 0 0 6px;
+    font-size: 28px;
+    letter-spacing: 0.5px;
+  }
+  header.hero .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  header.hero .meta {
+    margin-top: 14px;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  header.hero .meta strong { color: var(--text); }
+
+  h2 {
+    font-size: 18px;
+    margin: 36px 0 12px;
+    border-left: 3px solid var(--accent);
+    padding-left: 10px;
+  }
+  h3 { font-size: 15px; margin: 18px 0 8px; color: var(--muted); }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .kpi {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .kpi .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+  }
+  .kpi .value {
+    font-size: 26px;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+  .kpi .delta {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .panel-alt { background: var(--panel-alt); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    background: var(--panel-alt);
+  }
+  tr:last-child td { border-bottom: none; }
+  code, .mono {
+    font-family: "JetBrains Mono", Consolas, Menlo, monospace;
+    font-size: 12px;
+    background: var(--panel-alt);
+    padding: 1px 6px;
+    border-radius: 3px;
+  }
+
+  .sev {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+    background: var(--panel-alt);
+  }
+  .sev.critical { background: rgba(255,77,109,0.15); color: var(--crit); }
+  .sev.high     { background: rgba(255,143,60,0.15); color: var(--high); }
+  .sev.medium   { background: rgba(255,209,102,0.15); color: var(--med); }
+  .sev.low      { background: rgba(111,216,160,0.15); color: var(--low); }
+
+  .tier {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 10px;
+    letter-spacing: 0.4px;
+  }
+  .tier.clean      { background: rgba(111,216,160,0.15); color: var(--low); }
+  .tier.suspicious { background: rgba(255,209,102,0.15); color: var(--med); }
+  .tier.malicious  { background: rgba(255,77,109,0.15); color: var(--crit); }
+
+  /* Severity bars row */
+  .sev-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .sev-card {
+    background: var(--panel-alt);
+    border-radius: 6px;
+    padding: 12px;
+    text-align: center;
+  }
+  .sev-card .big { font-size: 22px; font-weight: 600; }
+  .sev-card .label { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  .sev-card.critical .big { color: var(--crit); }
+  .sev-card.high .big     { color: var(--high); }
+  .sev-card.medium .big   { color: var(--med); }
+  .sev-card.low .big      { color: var(--low); }
+
+  /* Timeline bar chart */
+  .timeline {
+    display: flex;
+    gap: 2px;
+    align-items: flex-end;
+    height: 120px;
+    background: var(--panel-alt);
+    border-radius: 6px;
+    padding: 10px 10px 14px;
+    margin-bottom: 6px;
+    overflow-x: auto;
+  }
+  .timeline .bar {
+    flex: 1 0 6px;
+    background: linear-gradient(180deg, var(--accent), var(--accent-2));
+    min-height: 2px;
+    border-radius: 1px;
+  }
+  .timeline .bar.empty { background: rgba(255,255,255,0.05); }
+  .timeline-axis {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  /* Rule/Technique distribution bars */
+  .dist-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 13px; }
+  .dist-row .label { width: 180px; flex-shrink: 0; }
+  .dist-row .bar-track {
+    flex: 1;
+    background: var(--panel-alt);
+    border-radius: 3px;
+    height: 18px;
+    overflow: hidden;
+    position: relative;
+  }
+  .dist-row .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  }
+  .dist-row .count {
+    width: 42px;
+    text-align: right;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ATT&CK heatmap embed */
+  .heatmap-embed {
+    background: #fff;
+    padding: 10px;
+    border-radius: 6px;
+    overflow-x: auto;
+    max-height: 520px;
+  }
+  .heatmap-embed svg { max-width: 100%; height: auto; }
+  .heatmap-empty {
+    color: var(--muted);
+    font-style: italic;
+    font-size: 13px;
+  }
+
+  /* Playbook status pills */
+  .status {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 10px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .status.success { background: rgba(111,216,160,0.15); color: var(--good); }
+  .status.partial { background: rgba(255,209,102,0.15); color: var(--med); }
+  .status.failed  { background: rgba(255,77,109,0.15); color: var(--crit); }
+  .status.skipped { background: rgba(130,144,192,0.15); color: var(--muted); }
+
+  footer {
+    margin-top: 48px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  @media (max-width: 820px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .sev-row  { grid-template-columns: repeat(2, 1fr); }
+    .dist-row .label { width: 110px; }
+  }
+  @media print {
+    body { background: #fff; color: #1a1a1a; }
+    .panel, .kpi { background: #fff; border: 1px solid #ccc; }
+    th { background: #f4f4f4; color: #333; }
+    .sev, .tier, .status { border: 1px solid currentColor; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- =========== HERO =========== -->
+  <header class="hero">
+    <h1>IR Automation Tool &ndash; Incident Response Report</h1>
+    <div class="subtitle">
+      Automated end-to-end triage of multi-source security events.
+    </div>
+    <div class="meta">
+      <span>Generated&nbsp;<strong>{{ data.generated_at.strftime('%Y-%m-%d %H:%M UTC') }}</strong></span>
+      {% if data.data_start and data.data_end %}
+      <span>Window&nbsp;<strong>{{ data.data_start.strftime('%Y-%m-%d %H:%M') }}</strong>
+        &rarr; <strong>{{ data.data_end.strftime('%Y-%m-%d %H:%M') }} UTC</strong></span>
+      {% endif %}
+      <span>Tool&nbsp;<strong>v{{ data.tool_version }}</strong></span>
+      <span>Author&nbsp;<strong>{{ data.author }}</strong>
+        {% if data.github_url %} &middot;
+        <a href="https://{{ data.github_url }}">{{ data.github_url }}</a>
+        {% endif %}
+      </span>
+    </div>
+  </header>
+
+  <!-- =========== KPIS =========== -->
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="label">Events ingested</div>
+      <div class="value">{{ '{:,}'.format(data.summary.events_total) }}</div>
+      <div class="delta">normalised to common schema</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Alerts correlated</div>
+      <div class="value">{{ data.summary.alerts_total }}</div>
+      <div class="delta">
+        {{ data.summary.high_or_critical_alerts }} high / critical
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="label">Unique attacking IPs</div>
+      <div class="value">{{ data.summary.unique_attackers }}</div>
+      <div class="delta">
+        Avg risk
+        {% if data.summary.avg_risk_score is not none %}
+          <strong>{{ data.summary.avg_risk_score }}</strong>/100
+        {% else %} n/a
+        {% endif %}
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="label">SOAR actions</div>
+      <div class="value">{{ data.summary.playbooks_executed }}</div>
+      <div class="delta">
+        {{ data.summary.playbook_success_rate }}% success rate
+      </div>
+    </div>
+  </div>
+
+  <!-- =========== EXECUTIVE SUMMARY =========== -->
+  <h2>Executive summary</h2>
+  <div class="panel">
+    {% set sev = data.severity_counts %}
+    <p style="margin-top:0">
+      Between {{ data.data_start.strftime('%Y-%m-%d %H:%M') if data.data_start else '?' }} and
+      {{ data.data_end.strftime('%Y-%m-%d %H:%M') if data.data_end else '?' }} UTC,
+      the pipeline ingested <strong>{{ '{:,}'.format(data.summary.events_total) }}</strong>
+      raw events from multiple log sources, correlated
+      <strong>{{ data.summary.alerts_total }}</strong> alerts across
+      <strong>{{ data.summary.techniques_observed }}</strong> distinct MITRE ATT&amp;CK techniques, and
+      automatically executed <strong>{{ data.summary.playbooks_executed }}</strong>
+      containment playbook runs.
+    </p>
+
+    <div class="sev-row" style="margin-top:14px;">
+      <div class="sev-card critical">
+        <div class="big">{{ sev.get('critical', 0) }}</div>
+        <div class="label">Critical</div>
+      </div>
+      <div class="sev-card high">
+        <div class="big">{{ sev.get('high', 0) }}</div>
+        <div class="label">High</div>
+      </div>
+      <div class="sev-card medium">
+        <div class="big">{{ sev.get('medium', 0) }}</div>
+        <div class="label">Medium</div>
+      </div>
+      <div class="sev-card low">
+        <div class="big">{{ sev.get('low', 0) }}</div>
+        <div class="label">Low</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========== ALERT TIMELINE =========== -->
+  {% if data.timeline %}
+  <h2>Alert volume over time</h2>
+  <div class="panel">
+    {% set max_count = data.timeline | map(attribute='count') | max %}
+    <div class="timeline">
+      {% for b in data.timeline %}
+        {% set pct = (b.count / max_count * 100) if max_count > 0 else 0 %}
+        <div class="bar {% if b.count == 0 %}empty{% endif %}"
+             style="height: {{ pct | round(1) }}%"
+             title="{{ b.hour_label }}: {{ b.count }} alerts"></div>
+      {% endfor %}
+    </div>
+    <div class="timeline-axis">
+      <span>{{ data.timeline[0].hour_label }}</span>
+      <span>{{ data.timeline[-1].hour_label }}</span>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- =========== ALERTS BY RULE =========== -->
+  {% if data.rule_breakdown %}
+  <h2>Detections by rule</h2>
+  <div class="panel">
+    <table>
+      <thead><tr>
+        <th>Rule ID</th><th>Rule name</th><th>Severity</th>
+        <th>ATT&amp;CK</th><th style="text-align:right">Alerts</th>
+      </tr></thead>
+      <tbody>
+      {% for r in data.rule_breakdown %}
+        <tr>
+          <td><code>{{ r.rule_id }}</code></td>
+          <td>{{ r.rule_name }}</td>
+          <td><span class="sev {{ r.severity|lower }}">{{ r.severity }}</span></td>
+          <td>{% if r.attack_technique %}<code>{{ r.attack_technique }}</code>{% else %}&ndash;{% endif %}</td>
+          <td style="text-align:right"><strong>{{ r.count }}</strong></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  <!-- =========== TOP ATTACKERS =========== -->
+  {% if data.top_attackers %}
+  <h2>Top attacking IPs</h2>
+  <div class="panel">
+    <table>
+      <thead><tr>
+        <th>Rank</th><th>Source IP</th><th>Alerts</th>
+        <th>Severities seen</th><th>Risk score</th><th>Tier</th>
+        <th>Example rule</th>
+      </tr></thead>
+      <tbody>
+      {% for ip in data.top_attackers %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td><code>{{ ip.source_ip }}</code></td>
+          <td><strong>{{ ip.alert_count }}</strong></td>
+          <td>
+            {% for s in ip.severities %}
+              <span class="sev {{ s|lower }}">{{ s }}</span>
+            {% endfor %}
+          </td>
+          <td>{% if ip.risk_score is not none %}{{ ip.risk_score }}/100{% else %}&ndash;{% endif %}</td>
+          <td>{% if ip.risk_tier %}<span class="tier {{ ip.risk_tier|lower }}">{{ ip.risk_tier }}</span>{% else %}&ndash;{% endif %}</td>
+          <td><code>{{ ip.example_rule }}</code></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  <!-- =========== ATT&CK TECHNIQUE DISTRIBUTION =========== -->
+  {% if data.technique_counts %}
+  <h2>MITRE ATT&amp;CK techniques observed</h2>
+  <div class="panel">
+    {% set tmax = data.technique_counts[0][1] %}
+    {% for tech, count in data.technique_counts[:15] %}
+      <div class="dist-row">
+        <div class="label"><code>{{ tech }}</code></div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: {{ (count / tmax * 100) | round(1) }}%"></div>
+        </div>
+        <div class="count">{{ count }}</div>
+      </div>
+    {% endfor %}
+
+    {% if data.attack_heatmap_svg %}
+    <h3 style="margin-top:20px">ATT&amp;CK Navigator heatmap</h3>
+    <div class="heatmap-embed">{{ data.attack_heatmap_svg | safe }}</div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <!-- =========== PLAYBOOKS =========== -->
+  {% if data.playbook_summaries %}
+  <h2>Automated response (SOAR)</h2>
+  <div class="panel">
+    <table>
+      <thead><tr>
+        <th>Playbook</th><th style="text-align:right">Total runs</th>
+        <th>Success</th><th>Partial</th><th>Failed</th><th>Skipped</th>
+      </tr></thead>
+      <tbody>
+      {% for pb in data.playbook_summaries %}
+        <tr>
+          <td><code>{{ pb.playbook_name }}</code></td>
+          <td style="text-align:right"><strong>{{ pb.total_runs }}</strong></td>
+          <td><span class="status success">{{ pb.success }}</span></td>
+          <td><span class="status partial">{{ pb.partial }}</span></td>
+          <td><span class="status failed">{{ pb.failed }}</span></td>
+          <td><span class="status skipped">{{ pb.skipped }}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  <!-- =========== ALERT DETAILS =========== -->
+  <h2>Alert catalogue</h2>
+  {% for sev in ['critical', 'high', 'medium', 'low'] %}
+    {% set bucket = data.alerts_by_severity.get(sev, []) %}
+    {% if bucket %}
+    <h3>
+      <span class="sev {{ sev }}">{{ sev }}</span>
+      &nbsp;{{ bucket|length }} alert{{ 's' if bucket|length != 1 else '' }}
+    </h3>
+    <div class="panel panel-alt">
+      <table>
+        <thead><tr>
+          <th>Time (UTC)</th><th>Rule</th><th>Source IP</th>
+          <th>User</th><th>ATT&amp;CK</th><th>Description</th>
+        </tr></thead>
+        <tbody>
+        {% for a in bucket[:40] %}
+          <tr>
+            <td><span class="mono">{{ a.created_at.strftime('%m-%d %H:%M') }}</span></td>
+            <td><code>{{ a.rule_id }}</code> {{ a.rule_name }}</td>
+            <td>{% if a.source_ip %}<code>{{ a.source_ip }}</code>{% else %}&ndash;{% endif %}</td>
+            <td>{{ a.username or '-' }}</td>
+            <td>{% if a.attack_technique %}<code>{{ a.attack_technique }}</code>{% else %}&ndash;{% endif %}</td>
+            <td>{{ a.description[:140] }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% if bucket|length > 40 %}
+      <p style="color:var(--muted); font-size:12px; margin-top:6px;">
+        &hellip; {{ bucket|length - 40 }} more {{ sev }} alerts truncated for readability.
+      </p>
+      {% endif %}
+    </div>
+    {% endif %}
+  {% endfor %}
+
+  <!-- =========== RECOMMENDATIONS =========== -->
+  <h2>Recommendations</h2>
+  <div class="panel">
+    <ol style="margin:0; padding-left:20px; line-height:1.8">
+      {% if data.severity_counts.get('critical', 0) > 0 or data.severity_counts.get('high', 0) > 0 %}
+      <li><strong>Investigate high-severity alerts first.</strong>
+        {{ data.summary.high_or_critical_alerts }} alerts were categorised as
+        high or critical &ndash; review the linked evidence bundles under
+        <code>evidence/&lt;alert_id&gt;/</code>.</li>
+      {% endif %}
+      {% if data.top_attackers %}
+      <li><strong>Confirm blocklist coverage.</strong>
+        The top attacking IPs should already be in <code>evidence/blocklist.txt</code>
+        via the brute-force playbook. Verify that your perimeter firewall has
+        ingested this list.</li>
+      {% endif %}
+      {% if data.technique_counts %}
+      <li><strong>Prioritise detection tuning on:</strong>
+        {% for tech, count in data.technique_counts[:3] %}
+          <code>{{ tech }}</code>{% if not loop.last %},{% endif %}
+        {% endfor %}
+        &ndash; these are the most-observed techniques in this window.</li>
+      {% endif %}
+      <li><strong>Review ML model drift.</strong>
+        Re-train the Isolation Forest baseline monthly using
+        <code>python main.py --train-ml</code> so it adapts to legitimate
+        behaviour changes (seasonal logins, new services, etc.).</li>
+      <li><strong>Promote playbook outcomes.</strong>
+        Tickets in <code>evidence/incidents.jsonl</code> should be imported
+        into your ticketing system; Slack notifications in
+        <code>evidence/slack_sent.jsonl</code> should be reviewed by the
+        on-call analyst.</li>
+    </ol>
+  </div>
+
+  <footer>
+    IR Automation Tool &ndash; SOC Edition
+    &middot; v{{ data.tool_version }}
+    &middot; generated {{ data.generated_at.strftime('%Y-%m-%d %H:%M UTC') }}
+    {% if data.github_url %}
+      &middot; <a href="https://{{ data.github_url }}">{{ data.github_url }}</a>
+    {% endif %}
+  </footer>
+</div>
+</body>
+</html>
