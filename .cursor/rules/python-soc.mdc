@@ -1,0 +1,94 @@
+---
+description: Python coding standards and security conventions for the IR Automation Tool (SOC Edition) project. Enforces type hints, docstrings, config-driven secrets, loguru logging, and safe defaults.
+alwaysApply: true
+---
+
+# Python SOC Project — Rules for the AI Agent
+
+This project is a security-focused Python 3.11 tool. Code must be defensible in
+a recruiter/interviewer review. Follow these rules on EVERY edit.
+
+## 1. Type hints and docstrings are mandatory
+
+- Every function and method MUST have:
+  - Full type hints on parameters and return type.
+  - A one-line docstring (minimum). Add a longer docstring for non-trivial logic.
+- Use `from __future__ import annotations` at the top of every new `.py` file.
+
+```python
+# Bad
+def parse(path, limit=100):
+    ...
+
+# Good
+def parse(path: Path, limit: int = 100) -> list[NormalizedEvent]:
+    """Parse a log file and return normalized events (capped at `limit`)."""
+    ...
+```
+
+## 2. NEVER hardcode secrets or API keys
+
+- Always read secrets via `os.getenv(...)` with a clear error if missing.
+- Non-secret configuration (thresholds, paths, lists of admins, feature flags)
+  lives in `config.yaml` and is loaded once at startup.
+- Never commit `.env` — it must be in `.gitignore`.
+
+```python
+# Bad
+ABUSEIPDB_KEY = "abcd1234..."
+
+# Good
+ABUSEIPDB_KEY = os.getenv("ABUSEIPDB_KEY")
+if not ABUSEIPDB_KEY:
+    logger.warning("ABUSEIPDB_KEY missing; skipping AbuseIPDB lookups")
+```
+
+## 3. Use loguru for all logging (never `print` for runtime logs)
+
+- `print` is only allowed for user-facing CLI banners and Rich table output.
+- All internal events (ingest, detect, enrich, playbook actions) log via loguru.
+- Include structured context: `logger.info("event", extra={"src_ip": ip, "rule": rule_id})`.
+
+## 4. All timestamps are timezone-aware UTC
+
+- Never use `datetime.utcnow()` (it's naive — deprecated pattern).
+- Always use `datetime.now(timezone.utc)` or explicit `tzinfo=timezone.utc`.
+- Store ISO-8601 strings in the database; convert at the edges only.
+
+## 5. Fail soft, log loud
+
+- Parsers MUST NOT crash on a malformed line — log a warning and continue.
+- Network calls (threat intel, Slack, ELK shipping) MUST have timeouts (≤ 10s)
+  and MUST catch exceptions, logging and returning a degraded result.
+- A single rule/provider failure must NEVER break the whole pipeline.
+
+## 6. Reproducibility
+
+- All ML code uses `random_state=42` (or config-driven seed).
+- Anything shipped to disk (models, caches) uses deterministic file names.
+
+## 7. File and folder conventions
+
+- One module per folder: `ingestion/`, `detection/`, `enrichment/`,
+  `attack_mapping/`, `playbooks/`, `reporting/`, `elk/`.
+- Every module folder has `__init__.py`.
+- Tests live in `tests/` and mirror the source layout (e.g. `tests/test_rules.py`).
+- Never put test code in production modules.
+
+## 8. External file paths come from config
+
+- `events.db`, `blocklist.txt`, `evidence/`, `incidents.csv`, `sample_logs/`
+  are ALL resolved via `config.yaml` — no hardcoded absolute paths.
+
+## 9. When in doubt, prefer stdlib
+
+- Only add a dependency if it gives meaningful leverage (sklearn, pandas,
+  loguru, rich, weasyprint, pyyaml, evtx, sqlalchemy, slack_sdk, requests).
+- Pin every dependency in `requirements.txt`.
+
+## 10. CLI etiquette
+
+- Every new `main.py` flag must:
+  - Have a `--help` description.
+  - Print a Rich summary (table or panel) on success.
+  - Exit with code 0 on success, non-zero on failure.

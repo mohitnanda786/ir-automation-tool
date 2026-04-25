@@ -1,0 +1,26 @@
+[run]
+branch = false
+source =
+    attack_mapping
+    detection
+    elk
+    enrichment
+    ingestion
+    playbooks
+    reporting
+omit =
+    */tests/*
+    */__init__.py
+    elk/build_dashboard.py
+    elk/setup_kibana.py
+
+[report]
+exclude_lines =
+    pragma: no cover
+    raise NotImplementedError
+    if __name__ == .__main__.:
+    if TYPE_CHECKING:
+    def __repr__
+precision = 1
+skip_covered = false
+show_missing = true

@@ -1,0 +1,37 @@
+{
+  "generated_at": "2026-04-22T16:29:14.096944+00:00",
+  "hours": 120,
+  "seed": 42,
+  "counts": {
+    "auth_lines": 1008,
+    "firewall_rows": 4876,
+    "web_lines": 7224,
+    "windows_events": 699,
+    "total": 13807
+  },
+  "storylines": [
+    {
+      "storyline": "A_ssh_brute_force_to_c2",
+      "window_start": "2026-04-20T10:29:13+00:00",
+      "attacker_ip": "45.142.120.44",
+      "victim_user": "mohit",
+      "c2_ip": "185.220.101.7",
+      "fails": 60,
+      "beacons": 40
+    },
+    {
+      "storyline": "B_web_sqli_to_exfil",
+      "window_start": "2026-04-21T04:29:13+00:00",
+      "attacker_ip": "198.51.100.42",
+      "sqli_hits": 18,
+      "exports": 4
+    },
+    {
+      "storyline": "C_port_scan_to_lateral",
+      "window_start": "2026-04-21T22:29:13+00:00",
+      "scanner_ip": "203.0.113.88",
+      "ports_scanned": 35,
+      "lateral_rdp": true
+    }
+  ]
+}
