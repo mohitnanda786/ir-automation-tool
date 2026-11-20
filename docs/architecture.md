@@ -133,4 +133,4 @@ sequenceDiagram
 | `elk/` | 7 | `docker-compose.yml`, `shipper.py` (bulk-index), `build_dashboard.py` (programmatic Kibana dashboard) |
 | `reporting/` | 8 | `data.py` (aggregation), `report_gen.py` (Jinja2 + WeasyPrint), `templates/report.html.j2` |
 | `scripts/` | 9 | `generate_demo_data.py`, `seed_enrichment_cache.py`, `verify_ingestion.py`, `show_enrichment.py` |
-| `tests/` | all | 102 pytest cases, 72.5% coverage |
+| `tests/` | all | 111 pytest cases, 75.4% coverage |

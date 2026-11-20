@@ -10,8 +10,8 @@ ELK-backed dashboards → HTML/PDF reports.
     <img alt="CI" src="https://github.com/mohitnanda786/ir-automation-tool/actions/workflows/ci.yml/badge.svg">
   </a>
   <img alt="Python" src="https://img.shields.io/badge/python-3.11%20%7C%203.12-blue">
-  <img alt="Coverage" src="https://img.shields.io/badge/coverage-72.5%25-brightgreen">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-102%20passing-success">
+  <img alt="Coverage" src="https://img.shields.io/badge/coverage-75.4%25-brightgreen">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-111%20passing-success">
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-lightgrey"></a>
 </p>
 
@@ -167,7 +167,7 @@ via `docs/attack_layer.json`.
 | [`elk/`](elk) | 7 | `docker-compose` for ES+Kibana + bulk-index shipper + programmatic dashboard builder ([setup guide](elk/README.md)) |
 | [`reporting/`](reporting) | 8 | Jinja2-templated HTML report with embedded ATT&CK heatmap; WeasyPrint PDF fallback |
 | [`scripts/`](scripts) | all | Demo data generator, cache seeder, verification helpers |
-| [`tests/`](tests) | all | 102 pytest cases, 72.5% line coverage |
+| [`tests/`](tests) | all | 111 pytest cases, 75.4% line coverage |
 
 ---
 
